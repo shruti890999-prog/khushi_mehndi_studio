@@ -6740,3 +6740,238 @@ html.kms-auth-pending body {
     gap: 0.7rem;
   }
 }
+
+/* ============================================================
+   MOBILE RESPONSIVE POLISH LAYER (Tablet & Phone — Desktop Untouched)
+   ============================================================ */
+@media (max-width: 992px) {
+  .shop-layout > *,
+  .selection-flow-layout > *,
+  .adm-main,
+  .adm-card {
+    min-width: 0;
+  }
+
+  .mobile-cat-pills-bar {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 768px) {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  .announcement-bar {
+    font-size: 0.72rem;
+    line-height: 1.45;
+    padding: 0.45rem 0.75rem;
+  }
+
+  .section {
+    padding: 48px 0;
+  }
+
+  .section-subtitle {
+    font-size: 0.94rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .mobile-nav {
+    height: calc(100dvh - var(--nav-h));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 1.25rem 1rem 4rem;
+  }
+
+  .profile-dropdown-menu {
+    right: -6px;
+    max-width: calc(100vw - 24px);
+  }
+
+  .shop-toolbar {
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    align-items: stretch;
+  }
+
+  .shop-sort,
+  .shop-sort select {
+    width: 100%;
+  }
+
+  .modal-overlay {
+    padding: 0.75rem;
+    align-items: center;
+  }
+
+  .product-modal {
+    grid-template-columns: 1fr !important;
+    width: min(96vw, 520px) !important;
+    max-height: 92vh !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .modal-main-img {
+    height: 240px !important;
+  }
+
+  .modal-tabs {
+    display: flex;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    white-space: nowrap;
+    gap: 0.25rem;
+  }
+
+  .modal-actions {
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .modal-actions .btn {
+    flex: 1 1 140px;
+    justify-content: center;
+  }
+
+  .newsletter-form .newsletter-input,
+  .newsletter-form .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .footer-bottom .container {
+    flex-direction: column;
+    text-align: center;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+
+  .footer-bottom .container > div {
+    justify-content: center;
+    gap: 0.9rem !important;
+  }
+
+  .auth-page-wrapper {
+    padding: 1rem;
+  }
+
+  .auth-shell {
+    grid-template-columns: 1fr !important;
+    max-width: 100%;
+  }
+
+  .auth-brand-panel {
+    padding: 1.5rem 1.25rem;
+  }
+
+  .auth-form-panel {
+    padding: 1.5rem 1.25rem;
+  }
+
+  .admin-table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+  }
+
+  .adm-modal-overlay {
+    padding: 0.75rem;
+  }
+
+  .adm-modal {
+    width: min(96vw, 600px) !important;
+    max-height: 92vh !important;
+    overflow-y: auto !important;
+    padding: 1.25rem !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .selection-flow-card {
+    padding: 1rem !important;
+    margin-bottom: 1.25rem !important;
+  }
+
+  .variation-chips-wrap .variant-chip {
+    font-size: 0.8rem !important;
+    padding: 0.45rem 0.85rem !important;
+    max-width: 100%;
+  }
+
+  .kms-search-input {
+    font-size: 16px !important;
+  }
+
+  .cart-item {
+    gap: 0.65rem;
+  }
+
+  .cart-item-img {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+  }
+
+  .btn {
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .category-quick-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 0.5rem !important;
+  }
+
+  .selection-flow-card h2 {
+    font-size: 1.3rem !important;
+  }
+
+  .product-info {
+    padding: 0.9rem 1rem 0.6rem !important;
+  }
+
+  .product-card > div:last-child {
+    padding: 0 1rem 1rem !important;
+  }
+
+  .modal-info {
+    padding: 1.15rem !important;
+  }
+
+  .modal-name {
+    font-size: 1.3rem !important;
+  }
+
+  .checkout-contact-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .adm-card-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .adm-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .adm-toolbar > * {
+    width: 100%;
+  }
+}
+
+@media (max-width: 390px) {
+  .kms-search-results-grid {
+    grid-template-columns: 1fr;
+  }
+}
