@@ -141,8 +141,12 @@ function getCartShipping() {
   return getCartSubtotal() >= 499 || getCartSubtotal() === 0 ? 0 : 49;
 }
 
+function getCartDiscount() {
+  return 0;
+}
+
 function getCartTotal() {
-  return getCartSubtotal() + getCartShipping();
+  return Math.max(0, getCartSubtotal() + getCartShipping() - getCartDiscount());
 }
 
 // ── Render Cart Drawer ────────────────────────────────────────
@@ -238,6 +242,43 @@ function closeCart() {
 }
 
 // ── Checkout Modal ────────────────────────────────────────────
+function prefillCheckoutCustomerFields() {
+  const user = window.KhushiAuth ? window.KhushiAuth.getCurrentUser() : null;
+  const profile = (user && window.KhushiAuth.getUserProfile) ? (window.KhushiAuth.getUserProfile() || {}) : {};
+  const nameEl = document.getElementById('checkoutName');
+  const phoneEl = document.getElementById('checkoutPhone');
+  if (nameEl && !nameEl.value.trim() && (profile.fullName || user?.displayName)) {
+    nameEl.value = profile.fullName || user.displayName;
+  }
+  if (phoneEl && !phoneEl.value.trim() && profile.phone) {
+    phoneEl.value = profile.phone;
+  }
+}
+
+function showCheckoutValidationError(msg, focusId = '') {
+  const box = document.getElementById('checkoutValidationError');
+  if (box) {
+    box.textContent = msg;
+    box.style.display = 'block';
+  }
+  if (typeof showToast === 'function') showToast('⚠️ ' + msg);
+  if (focusId) {
+    const el = document.getElementById(focusId);
+    if (el) {
+      el.focus();
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+}
+
+function clearCheckoutValidationError() {
+  const box = document.getElementById('checkoutValidationError');
+  if (box) {
+    box.textContent = '';
+    box.style.display = 'none';
+  }
+}
+
 function openCheckout() {
   closeCart();
   const overlay = document.getElementById('checkoutOverlay');
@@ -245,6 +286,8 @@ function openCheckout() {
     createCheckoutModal();
     return;
   }
+  clearCheckoutValidationError();
+  prefillCheckoutCustomerFields();
   renderCheckoutSummary();
   overlay.classList.add('open');
   document.body.style.overflow = 'hidden';
@@ -253,11 +296,15 @@ function openCheckout() {
 function renderCheckoutSummary() {
   const summaryBox = document.getElementById('checkoutSummaryBox');
   if (!summaryBox) return;
+  const subtotal = getCartSubtotal();
+  const shipping = getCartShipping();
+  const discount = getCartDiscount();
+  const grandTotal = getCartTotal();
 
   summaryBox.innerHTML = `
     <h4 style="font-family:var(--font-heading);color:var(--maroon-dark);margin-bottom:0.75rem;display:flex;justify-content:space-between;align-items:center;">
-      <span>Order Summary (${cartItems.length} items)</span>
-      <span style="font-size:0.8rem;color:var(--gold);font-weight:600;">₹${getCartTotal().toLocaleString()}</span>
+      <span>Order Summary (${cartItems.length} item${cartItems.length !== 1 ? 's' : ''})</span>
+      <span style="font-size:0.8rem;color:var(--gold);font-weight:600;">₹${grandTotal.toLocaleString()}</span>
     </h4>
     <div style="max-height:220px;overflow-y:auto;padding-right:0.25rem;">
       ${cartItems.map(item => {
@@ -277,13 +324,16 @@ function renderCheckoutSummary() {
     </div>
     <div style="margin-top:0.75rem;padding-top:0.5rem;border-top:1.5px dashed var(--border);">
       <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:var(--text-mid);margin-bottom:0.25rem;">
-        <span>Subtotal</span><span>₹${getCartSubtotal().toLocaleString()}</span>
+        <span>Subtotal</span><span>₹${subtotal.toLocaleString()}</span>
       </div>
       <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:var(--text-mid);margin-bottom:0.25rem;">
-        <span>Shipping</span><span>${getCartShipping() === 0 ? 'FREE' : '₹' + getCartShipping()}</span>
+        <span>Shipping</span><span>${shipping === 0 ? 'FREE' : '₹' + shipping.toLocaleString()}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:var(--text-mid);margin-bottom:0.25rem;">
+        <span>Discount</span><span>₹${discount.toLocaleString()}</span>
       </div>
       <div style="display:flex;justify-content:space-between;font-weight:700;font-size:1.05rem;color:var(--maroon-dark);margin-top:0.5rem;">
-        <span>Total Amount</span><span style="color:var(--gold)">₹${getCartTotal().toLocaleString()}</span>
+        <span>Grand Total</span><span style="color:var(--gold)">₹${grandTotal.toLocaleString()}</span>
       </div>
     </div>
   `;
@@ -307,20 +357,22 @@ function createCheckoutModal() {
 
       <!-- Delivery Details (Included automatically in WhatsApp message) -->
       <div style="background:var(--white);border-radius:var(--radius-md);padding:1.25rem;margin-bottom:1.25rem;border:1.5px solid var(--border);">
-        <h4 style="font-family:var(--font-heading);color:var(--maroon-dark);margin-bottom:0.4rem;">📍 Delivery Details (Optional)</h4>
-        <p style="font-size:0.75rem;color:var(--text-light);margin-bottom:0.75rem;">Your name and address will be neatly formatted into your WhatsApp order message.</p>
+        <h4 style="font-family:var(--font-heading);color:var(--maroon-dark);margin-bottom:0.4rem;">📍 Delivery Details (Required)</h4>
+        <p style="font-size:0.75rem;color:var(--text-light);margin-bottom:0.75rem;">Your name, phone number, and address will be automatically filled into your WhatsApp order message.</p>
         
+        <div id="checkoutValidationError" role="alert" style="display:none;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;border-radius:var(--radius-sm);padding:0.6rem 0.85rem;font-size:0.82rem;font-weight:600;margin-bottom:0.75rem;"></div>
+
         <div class="form-group" style="margin-bottom:0.75rem;">
-          <label class="form-label" style="font-size:0.8rem;font-weight:600;display:block;margin-bottom:0.25rem;">Full Name</label>
-          <input type="text" class="form-control" placeholder="e.g. Shruti Patel" id="checkoutName" style="width:100%;padding:0.6rem 0.8rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);outline:none;">
+          <label class="form-label" style="font-size:0.8rem;font-weight:600;display:block;margin-bottom:0.25rem;">Full Name *</label>
+          <input type="text" class="form-control" placeholder="e.g. Shruti Patel" id="checkoutName" required oninput="clearCheckoutValidationError()" style="width:100%;padding:0.6rem 0.8rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);outline:none;">
         </div>
         <div class="form-group" style="margin-bottom:0.75rem;">
-          <label class="form-label" style="font-size:0.8rem;font-weight:600;display:block;margin-bottom:0.25rem;">Phone Number</label>
-          <input type="tel" class="form-control" placeholder="+91 78018 75673" id="checkoutPhone" style="width:100%;padding:0.6rem 0.8rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);outline:none;">
+          <label class="form-label" style="font-size:0.8rem;font-weight:600;display:block;margin-bottom:0.25rem;">Phone Number *</label>
+          <input type="tel" class="form-control" placeholder="+91 78018 75673" id="checkoutPhone" required oninput="clearCheckoutValidationError()" style="width:100%;padding:0.6rem 0.8rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);outline:none;">
         </div>
         <div class="form-group">
-          <label class="form-label" style="font-size:0.8rem;font-weight:600;display:block;margin-bottom:0.25rem;">Complete Delivery Address</label>
-          <textarea class="form-control" rows="2" placeholder="House/Flat no., Street, City, State, PIN" id="checkoutAddr" style="width:100%;padding:0.6rem 0.8rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);outline:none;font-family:inherit;"></textarea>
+          <label class="form-label" style="font-size:0.8rem;font-weight:600;display:block;margin-bottom:0.25rem;">Complete Delivery Address *</label>
+          <textarea class="form-control" rows="2" placeholder="House/Flat no., Street, City, State, PIN" id="checkoutAddr" required oninput="clearCheckoutValidationError()" style="width:100%;padding:0.6rem 0.8rem;border:1.5px solid var(--border);border-radius:var(--radius-sm);outline:none;font-family:inherit;"></textarea>
         </div>
       </div>
 
@@ -339,9 +391,9 @@ function createCheckoutModal() {
               </div>
               <div style="font-size:0.8rem;color:var(--text-mid);margin-top:0.25rem;">WhatsApp: <strong>${STUDIO_PHONE}</strong></div>
             </div>
-            <a href="${STUDIO_WHATSAPP_BASE}" target="_blank" rel="noopener noreferrer" class="btn-whatsapp-chat">
+            <button type="button" onclick="orderOnWhatsApp()" class="btn-whatsapp-chat" style="border:none;cursor:pointer;width:100%;">
               Chat on WhatsApp
-            </a>
+            </button>
           </div>
 
           <!-- Option 2: Call Us -->
@@ -376,6 +428,7 @@ function createCheckoutModal() {
     </div>
   `;
   document.body.appendChild(overlay);
+  prefillCheckoutCustomerFields();
   renderCheckoutSummary();
   overlay.classList.add('open');
   document.body.style.overflow = 'hidden';
@@ -388,51 +441,53 @@ function closeCheckout() {
 
 // ── WhatsApp Order Generator ──────────────────────────────────
 function generateWhatsAppOrderMessage(customer = {}, orderId = '') {
-  const onlySoaps = cartItems.length > 0 && cartItems.every(i => i.categoryId === 'soap' || (i.categoryName && i.categoryName.toLowerCase().includes('soap')));
-  let msg = onlySoaps
-    ? `Hello! I want to order the following soaps.\n\n`
-    : `Hello! I want to place an order.\n\n`;
+  const name = (customer.name ?? document.getElementById('checkoutName')?.value ?? '').trim();
+  const phone = (customer.phone ?? document.getElementById('checkoutPhone')?.value ?? '').trim();
+  const addr = (customer.address ?? document.getElementById('checkoutAddr')?.value ?? '').trim();
+
+  const subtotal = getCartSubtotal();
+  const shipping = getCartShipping();
+  const discount = getCartDiscount();
+  const grandTotal = getCartTotal();
+
+  let msg = `🌿 *NEW ORDER - KHUSHI MEHNDI STUDIO*\n\n`;
+  msg += `Hello! I would like to place an order.\n\n`;
 
   if (orderId) {
-    msg += `*Order ID:* #${orderId}\n`;
+    msg += `🧾 *Order ID:* #${orderId}\n\n`;
   }
-  msg += onlySoaps ? `*Soap Order Details:*\n\n` : `*Order Details:*\n\n`;
+
+  msg += `👤 *CUSTOMER DETAILS*\n`;
+  msg += `Name: ${name}\n`;
+  msg += `Phone: ${phone}\n`;
+  msg += `Address: ${addr}\n\n`;
+
+  msg += `🛍️ *ORDER DETAILS*\n\n`;
 
   cartItems.forEach((item, idx) => {
+    const qty = Number(item.qty) || 1;
+    const unitPrice = Number(item.price) || 0;
+    const lineTotal = unitPrice * qty;
     const isSoap = item.categoryId === 'soap' || (item.categoryName && item.categoryName.toLowerCase().includes('soap'));
-    
-    if (isSoap) {
-      const isPowder = item.name && (item.name.toLowerCase().includes('powder') || item.name.toLowerCase().includes('ubtan'));
-      msg += `${idx + 1}. ${isPowder ? 'Product Name' : 'Soap Name'}: ${item.name}\n`;
-      msg += `   Selected Pack: ${item.variation || (isPowder ? 'Pack 1: 100g Pouch' : 'Pack of 1')}\n`;
-      msg += `   Quantity: ${item.qty}\n`;
-      msg += `   Price: ₹${Number(item.price * item.qty).toLocaleString()}${item.qty > 1 ? ` (₹${Number(item.price).toLocaleString()} each)` : ''}\n\n`;
-    } else {
-      const unitLabel = item.priceDisplay || `₹${Number(item.price).toLocaleString()}`;
-      const lineTotal = Number(item.price) * Number(item.qty);
-      msg += `${idx + 1}. Product Name: ${item.name || item.categoryName}\n`;
-      if (item.categoryName) msg += `   Category: ${item.categoryName}\n`;
-      msg += `   Quantity: ${item.qty}\n`;
-      msg += `   Price: ${unitLabel}${item.qty > 1 ? ` × ${item.qty} = ₹${lineTotal.toLocaleString()}` : ''}\n\n`;
-    }
+    const productTitle = isSoap && item.variation && !String(item.name || '').includes(item.variation)
+      ? `${item.name || item.categoryName} (${item.variation})`
+      : (item.name || item.categoryName || 'Product');
+    const unitLabel = item.priceDisplay || `₹${unitPrice.toLocaleString()}`;
+
+    msg += `${idx + 1}. ${productTitle}\n`;
+    msg += `   Quantity: ${qty}\n`;
+    msg += `   Price: ${unitLabel}\n`;
+    msg += `   Total: ₹${lineTotal.toLocaleString()}\n\n`;
   });
 
-  msg += `Total Amount: ₹${getCartTotal().toLocaleString()}\n\n`;
+  msg += `💰 *BILLING SUMMARY*\n`;
+  msg += `Subtotal: ₹${subtotal.toLocaleString()}\n`;
+  msg += `Shipping: ${shipping === 0 ? 'FREE' : '₹' + shipping.toLocaleString()}\n`;
+  msg += `Discount: ₹${discount.toLocaleString()}\n`;
+  msg += `*GRAND TOTAL: ₹${grandTotal.toLocaleString()}*\n\n`;
 
-  // Delivery details if available
-  const name = customer.name || document.getElementById('checkoutName')?.value?.trim();
-  const phone = customer.phone || document.getElementById('checkoutPhone')?.value?.trim();
-  const addr = customer.address || document.getElementById('checkoutAddr')?.value?.trim();
-
-  if (name || phone || addr) {
-    msg += `*Delivery Details:*\n`;
-    if (name) msg += `Name: ${name}\n`;
-    if (phone) msg += `Phone: ${phone}\n`;
-    if (addr) msg += `Address: ${addr}\n`;
-    msg += `\n`;
-  }
-
-  msg += `Please confirm my order and share the next steps.\n\nThank you!`;
+  msg += `Please confirm my order. Thank you!\n\n`;
+  msg += `🌿 Khushi Mehndi Studio`;
   return msg;
 }
 
@@ -440,23 +495,52 @@ function generateWhatsAppOrderMessage(customer = {}, orderId = '') {
 // Registered users: saves order to Firestore linked to user.uid FIRST, then opens WhatsApp.
 // Guest users: opens WhatsApp directly WITHOUT saving to any registered user's order history.
 async function orderOnWhatsApp() {
-  if (cartItems.length === 0) {
+  if (!Array.isArray(cartItems) || cartItems.length === 0) {
     showToast('⚠️ Your cart is empty! Please add products before ordering.');
+    return;
+  }
+
+  // Ensure checkout modal is open so customer can review billing & fill required details
+  const overlay = document.getElementById('checkoutOverlay');
+  if (!overlay || !overlay.classList.contains('open')) {
+    openCheckout();
+    showToast('Please enter your Name, Phone Number, and Delivery Address.');
+    return;
+  }
+
+  clearCheckoutValidationError();
+
+  const name = document.getElementById('checkoutName')?.value?.trim() || '';
+  const phone = document.getElementById('checkoutPhone')?.value?.trim() || '';
+  const addr = document.getElementById('checkoutAddr')?.value?.trim() || '';
+  const phoneDigits = phone.replace(/\D/g, '');
+
+  if (!name || name.length < 2) {
+    showCheckoutValidationError('Please enter your full name.', 'checkoutName');
+    return;
+  }
+  if (!phone || phoneDigits.length < 10 || phoneDigits.length > 15) {
+    showCheckoutValidationError('Please enter a valid phone number (10–15 digits).', 'checkoutPhone');
+    return;
+  }
+  if (!addr || addr.length < 5) {
+    showCheckoutValidationError('Please enter your complete delivery address.', 'checkoutAddr');
+    return;
+  }
+
+  const hasInvalidItem = cartItems.some(i => !i.name && !i.categoryName || isNaN(Number(i.price)) || Number(i.qty) < 1);
+  if (hasInvalidItem) {
+    showCheckoutValidationError('Some cart items have invalid details. Please review your cart.');
     return;
   }
 
   const user = window.KhushiAuth ? window.KhushiAuth.getCurrentUser() : null;
   const isAuthenticated = Boolean(user && window.FirebaseDB && window.FirebaseDB.isConfigured());
-  const profile = isAuthenticated ? (window.KhushiAuth.getUserProfile() || {}) : {};
-
-  const name = document.getElementById('checkoutName')?.value?.trim() || profile.fullName || user?.displayName || '';
-  const phone = document.getElementById('checkoutPhone')?.value?.trim() || profile.phone || '';
-  const addr = document.getElementById('checkoutAddr')?.value?.trim() || '';
 
   const randomSuffix = Math.random().toString(36).slice(2, 5).toUpperCase();
   const orderId = (isAuthenticated ? 'MHD-' : 'GST-') + Date.now().toString().slice(-6) + '-' + randomSuffix;
 
-  // 1. Generate WhatsApp message BEFORE clearing cart
+  // 1. Generate WhatsApp message dynamically from ALL cart items & billing BEFORE clearing cart
   const msg = generateWhatsAppOrderMessage({ name, phone, address: addr }, orderId);
   const waUrl = `${STUDIO_WHATSAPP_BASE}?text=${encodeURIComponent(msg)}`;
 
@@ -650,3 +734,5 @@ window.renderCartDrawer     = renderCartDrawer;
 window.getCartTotal         = getCartTotal;
 window.getCartSubtotal      = getCartSubtotal;
 window.getCartShipping      = getCartShipping;
+window.getCartDiscount      = getCartDiscount;
+window.clearCheckoutValidationError = clearCheckoutValidationError;
