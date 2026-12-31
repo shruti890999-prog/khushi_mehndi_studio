@@ -1,0 +1,24 @@
+# Environment & Secrets (NEVER commit these to GitHub)
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Firebase Admin SDK private keys
+serviceAccountKey.json
+serviceAccountKey*.json
+*firebase-adminsdk*.json
+
+# Local backups & dev-only files (kept locally on disk, excluded from GitHub/Netlify)
+data-backup/
+.vscode/
+Start-Local-Server.bat
+start-local-server.ps1
+vercel.json
+
+# Node / Build / OS
+node_modules/
+.vercel/
+.netlify/
+.DS_Store
+Thumbs.db

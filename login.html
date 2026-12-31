@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login &amp; Register | Khushi Mehndi Studio</title>
+  <meta name="description" content="Sign in or create your Khushi Mehndi Studio account to browse products, manage your profile, and view your personal order history.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="images/logo.png">
+</head>
+
+<body class="auth-page-body" data-public-page="true">
+  <div class="auth-page-wrapper">
+    <div class="auth-shell">
+      <!-- Left Brand Panel -->
+      <div class="auth-brand-panel">
+        <div class="auth-brand-pattern"></div>
+        <div class="auth-brand-content">
+          <div class="auth-logo-circle">
+            <img src="images/logo.png" alt="Khushi Mehndi Studio Logo">
+          </div>
+          <div class="auth-brand-label">India's Premier Henna Studio</div>
+          <h1 class="auth-brand-title">Khushi Mehndi <em>Studio</em></h1>
+          <p class="auth-brand-desc">
+            Log in to explore our 104 authentic mehndi products, 22 natural handmade soaps, manage your profile, and track your personal order history securely.
+          </p>
+          <div class="auth-trust-list">
+            <div class="auth-trust-item">
+              <span>🔒</span>
+              <div><strong>Private Account &amp; Orders</strong><br>Your orders are linked exclusively to your account.</div>
+            </div>
+            <div class="auth-trust-item">
+              <span>🌿</span>
+              <div><strong>100% Organic &amp; Handcrafted</strong><br>Fresh mehndi cones, oils, powder &amp; herbal soaps.</div>
+            </div>
+            <div class="auth-trust-item">
+              <span>💬</span>
+              <div><strong>Direct WhatsApp Ordering</strong><br>Saved order IDs &amp; instant WhatsApp summaries.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Auth Form Panel -->
+      <div class="auth-form-panel">
+        <div class="auth-mobile-brand">
+          <img src="images/logo.png" alt="Khushi Mehndi Studio Logo">
+          <div>
+            <div class="auth-mobile-brand-name">Khushi Mehndi Studio</div>
+            <div class="auth-mobile-brand-tag">Premium Henna Art</div>
+          </div>
+        </div>
+
+        <!-- Feedback Message Banner -->
+        <div id="authMessage" class="auth-alert" style="display:none;" role="alert"></div>
+
+        <!-- Tabs: Login / Register -->
+        <div class="auth-tabs" id="authTabs">
+          <button type="button" class="auth-tab-btn active" id="tabLoginBtn" onclick="switchAuthTab('login')">
+            Sign In
+          </button>
+          <button type="button" class="auth-tab-btn" id="tabRegisterBtn" onclick="switchAuthTab('register')">
+            Create Account
+          </button>
+        </div>
+
+        <!-- ── LOGIN FORM ────────────────────────────── -->
+        <form id="loginForm" class="auth-form" novalidate>
+          <div class="auth-form-heading">
+            <h2>Welcome Back</h2>
+            <p>Enter your email address and password to continue shopping.</p>
+          </div>
+
+          <div class="auth-field">
+            <label for="loginEmail">Email Address</label>
+            <input type="email" id="loginEmail" name="email" placeholder="you@example.com" autocomplete="email" required>
+          </div>
+
+          <div class="auth-field">
+            <label for="loginPassword">Password</label>
+            <div class="auth-password-wrap">
+              <input type="password" id="loginPassword" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+              <button type="button" class="auth-pw-toggle" onclick="togglePasswordVisibility('loginPassword', this)" aria-label="Show password">
+                Show
+              </button>
+            </div>
+          </div>
+
+          <div class="auth-form-row">
+            <button type="button" class="auth-text-link" onclick="switchAuthTab('forgot')">
+              Forgot Password?
+            </button>
+          </div>
+
+          <button type="submit" class="btn btn-primary auth-submit-btn" id="loginSubmitBtn">
+            Login to Studio →
+          </button>
+
+          <div class="auth-guest-divider"><span>OR</span></div>
+
+          <button type="button" class="auth-guest-btn" id="continueGuestBtn" onclick="window.KhushiAuth.continueAsGuest()">
+            Continue as Guest (Skip Login)
+          </button>
+          <p class="auth-guest-note">
+            Browse all products, add to cart &amp; order on WhatsApp without creating an account.
+          </p>
+
+          <p class="auth-switch-copy">
+            New to Khushi Mehndi Studio?
+            <button type="button" class="auth-text-link" onclick="switchAuthTab('register')">
+              Create New Account
+            </button>
+          </p>
+          <p class="auth-switch-copy" style="margin-top:0.15rem;">
+            <a href="admin-login.html" class="auth-text-link" style="font-size:0.8rem;color:var(--text-light);">
+              🛡️ Admin Login
+            </a>
+          </p>
+        </form>
+
+        <!-- ── REGISTER FORM ─────────────────────────── -->
+        <form id="registerForm" class="auth-form" style="display:none;" novalidate>
+          <div class="auth-form-heading">
+            <h2>Create New Account</h2>
+            <p>Register to shop securely and keep your personal order history.</p>
+          </div>
+
+          <div class="auth-field">
+            <label for="regFullName">Full Name</label>
+            <input type="text" id="regFullName" name="fullName" placeholder="e.g. Shruti Patel" autocomplete="name" required>
+          </div>
+
+          <div class="auth-field">
+            <label for="regEmail">Email Address</label>
+            <input type="email" id="regEmail" name="email" placeholder="you@example.com" autocomplete="email" required>
+          </div>
+
+          <div class="auth-field">
+            <label for="regPhone">Mobile Number</label>
+            <input type="tel" id="regPhone" name="phone" placeholder="+91 98765 43210" autocomplete="tel" required>
+          </div>
+
+          <div class="auth-field">
+            <label for="regPassword">Password</label>
+            <div class="auth-password-wrap">
+              <input type="password" id="regPassword" name="password" placeholder="Minimum 6 characters" autocomplete="new-password" required>
+              <button type="button" class="auth-pw-toggle" onclick="togglePasswordVisibility('regPassword', this)" aria-label="Show password">
+                Show
+              </button>
+            </div>
+          </div>
+
+          <div class="auth-field">
+            <label for="regConfirmPassword">Confirm Password</label>
+            <div class="auth-password-wrap">
+              <input type="password" id="regConfirmPassword" name="confirmPassword" placeholder="Re-enter your password" autocomplete="new-password" required>
+              <button type="button" class="auth-pw-toggle" onclick="togglePasswordVisibility('regConfirmPassword', this)" aria-label="Show password">
+                Show
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary auth-submit-btn" id="registerSubmitBtn">
+            Create Account →
+          </button>
+
+          <p class="auth-switch-copy">
+            Already have an account?
+            <button type="button" class="auth-text-link" onclick="switchAuthTab('login')">
+              Sign In
+            </button>
+          </p>
+        </form>
+
+        <!-- ── FORGOT PASSWORD FORM ──────────────────── -->
+        <form id="forgotForm" class="auth-form" style="display:none;" novalidate>
+          <div class="auth-form-heading">
+            <h2>Reset Your Password</h2>
+            <p>Enter your registered email address and we will send you a secure password reset link.</p>
+          </div>
+
+          <div class="auth-field">
+            <label for="forgotEmail">Email Address</label>
+            <input type="email" id="forgotEmail" name="email" placeholder="you@example.com" autocomplete="email" required>
+          </div>
+
+          <button type="submit" class="btn btn-primary auth-submit-btn" id="forgotSubmitBtn">
+            Send Reset Link
+          </button>
+
+          <p class="auth-switch-copy">
+            Remembered your password?
+            <button type="button" class="auth-text-link" onclick="switchAuthTab('login')">
+              ← Back to Login
+            </button>
+          </p>
+        </form>
+
+        <div class="auth-footer-note">
+          © 2026 Khushi Mehndi Studio · Secured with Firebase Authentication
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (App, Auth, Firestore) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-db.js"></script>
+  <script src="js/auth.js"></script>
+
+  <script>
+    function showAuthMessage(text, type = 'error') {
+      const box = document.getElementById('authMessage');
+      if (!box) return;
+      const cls = type === 'success' ? 'auth-alert-success' : (type === 'info' ? 'auth-alert-warning' : 'auth-alert-error');
+      box.className = 'auth-alert ' + cls;
+      box.textContent = text;
+      box.style.display = 'block';
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function clearAuthMessage() {
+      const box = document.getElementById('authMessage');
+      if (box) box.style.display = 'none';
+    }
+
+    function switchAuthTab(tab) {
+      clearAuthMessage();
+      const loginForm = document.getElementById('loginForm');
+      const regForm = document.getElementById('registerForm');
+      const forgotForm = document.getElementById('forgotForm');
+      const tabsBar = document.getElementById('authTabs');
+      const tabLogin = document.getElementById('tabLoginBtn');
+      const tabReg = document.getElementById('tabRegisterBtn');
+
+      loginForm.style.display = tab === 'login' ? 'flex' : 'none';
+      regForm.style.display = tab === 'register' ? 'flex' : 'none';
+      forgotForm.style.display = tab === 'forgot' ? 'flex' : 'none';
+      tabsBar.style.display = tab === 'forgot' ? 'none' : 'grid';
+
+      tabLogin.classList.toggle('active', tab === 'login');
+      tabReg.classList.toggle('active', tab === 'register');
+    }
+
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const isPassword = input.type === 'password';
+      input.type = isPassword ? 'text' : 'password';
+      btn.textContent = isPassword ? 'Hide' : 'Show';
+      btn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+    }
+
+    function setButtonBusy(btn, busy, busyLabel, defaultLabel) {
+      if (!btn) return;
+      btn.disabled = busy;
+      btn.textContent = busy ? busyLabel : defaultLabel;
+    }
+
+    // Check reason query param (e.g. guest clicked My Profile or My Orders)
+    const loginReason = new URLSearchParams(location.search).get('reason');
+    if (loginReason === 'account') {
+      showAuthMessage('Please log in or create an account to access your profile and personal order history.', 'info');
+    }
+
+    // Check auth state on page open
+    window.KhushiAuth.ready().then(({ user, isAdmin }) => {
+      if (user) {
+        if (isAdmin) {
+          location.replace('admin.html');
+          return;
+        }
+        location.replace(window.KhushiAuth.getSafeNextUrl());
+      }
+    });
+
+    // Handle Login Submit (with double-submit guard + email validation + admin role routing)
+    let isLoggingIn = false;
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (isLoggingIn) return;
+      clearAuthMessage();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const btn = document.getElementById('loginSubmitBtn');
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      if (!email || !password) {
+        showAuthMessage('Please enter both your Email Address and Password.');
+        return;
+      }
+      if (!emailRegex.test(email)) {
+        showAuthMessage('Please enter a valid email address.');
+        return;
+      }
+
+      isLoggingIn = true;
+      setButtonBusy(btn, true, 'Signing in...', 'Login to Studio →');
+      try {
+        const loggedUser = await window.KhushiAuth.login(email, password);
+        if (window.KhushiAuth.isAdmin()) {
+          showAuthMessage('Admin verified! Redirecting to Admin Dashboard...', 'success');
+          setTimeout(() => {
+            location.replace('admin.html');
+          }, 400);
+          return;
+        }
+        // Admin claim present, but email verification is still pending
+        if (window.KhushiAuth.hasAdminClaim && window.KhushiAuth.hasAdminClaim() && !loggedUser.emailVerified) {
+          showAuthMessage('Your admin account email is not verified yet. Redirecting to Admin Verification...', 'info');
+          setTimeout(() => {
+            location.replace('admin-login.html');
+          }, 700);
+          return;
+        }
+        showAuthMessage('Login successful! Redirecting to Khushi Mehndi Studio...', 'success');
+        setTimeout(() => {
+          location.replace(window.KhushiAuth.getSafeNextUrl());
+        }, 400);
+      } catch (err) {
+        showAuthMessage(err.message);
+        setButtonBusy(btn, false, 'Signing in...', 'Login to Studio →');
+      } finally {
+        isLoggingIn = false;
+      }
+    });
+
+    // Handle Register Submit (with double-submit guard + validation before Firebase)
+    let isRegistering = false;
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (isRegistering) return;
+      clearAuthMessage();
+
+      const fullName = document.getElementById('regFullName').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const phone = document.getElementById('regPhone').value.trim();
+      const password = document.getElementById('regPassword').value;
+      const confirmPassword = document.getElementById('regConfirmPassword').value;
+      const btn = document.getElementById('registerSubmitBtn');
+
+      isRegistering = true;
+      setButtonBusy(btn, true, 'Creating Account...', 'Create Account →');
+      try {
+        const created = await window.KhushiAuth.register({
+          fullName, email, phone, password, confirmPassword
+        });
+        document.getElementById('registerForm').reset();
+        switchAuthTab('login');
+        document.getElementById('loginEmail').value = created.email;
+        document.getElementById('loginPassword').focus();
+
+        let successMsg = 'Your account has been created successfully. Please verify your email address to activate your account.';
+        if (!created.profileSaved && created.profileError) {
+          successMsg += ' (Note: Publish firestore.rules in Firebase Console so your profile saves cleanly.)';
+        }
+        if (!created.verificationSent) {
+          successMsg += ' (If you did not receive the email, sign in and click Resend Verification Email in My Profile.)';
+        }
+        showAuthMessage(successMsg, 'success');
+      } catch (err) {
+        showAuthMessage(err.message || 'Could not create account. Please try again.');
+      } finally {
+        isRegistering = false;
+        setButtonBusy(btn, false, 'Creating Account...', 'Create Account →');
+      }
+    });
+
+    // Handle Forgot Password Submit
+    document.getElementById('forgotForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearAuthMessage();
+      const email = document.getElementById('forgotEmail').value.trim();
+      const btn = document.getElementById('forgotSubmitBtn');
+
+      setButtonBusy(btn, true, 'Sending reset link...', 'Send Reset Link');
+      try {
+        await window.KhushiAuth.sendPasswordReset(email);
+        showAuthMessage('Password reset link sent! Please check your email inbox (and spam folder).', 'success');
+      } catch (err) {
+        showAuthMessage(err.message);
+      } finally {
+        setButtonBusy(btn, false, 'Sending reset link...', 'Send Reset Link');
+      }
+    });
+  </script>
+</body>
+
+</html>

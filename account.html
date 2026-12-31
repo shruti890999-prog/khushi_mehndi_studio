@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile &amp; Order History | Khushi Mehndi Studio</title>
+  <script>document.documentElement.classList.add('kms-auth-pending');</script>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="images/logo.png">
+</head>
+
+<body>
+  <!-- ── NAVIGATION ──────────────────────────────── -->
+  <nav class="navbar scrolled" id="navbar">
+    <div class="container">
+      <a href="index.html" class="nav-logo">
+        <div class="nav-logo-icon">
+          <img src="images/logo.png" alt="Khushi Mehndi Studio Logo" class="nav-logo-img">
+        </div>
+        <div class="nav-logo-text">
+          <div class="nav-logo-name">Khushi Mehndi Studio</div>
+          <div class="nav-logo-tagline">Premium Henna Art</div>
+        </div>
+      </a>
+
+      <ul class="nav-menu">
+        <li><a href="index.html" class="nav-link">Home</a></li>
+        <li><a href="mehndiproduct.html" class="nav-link">Mehndi Product</a></li>
+        <li><a href="soap.html" class="nav-link">Soap</a></li>
+        <li class="nav-item-dropdown">
+          <a href="blog.html" class="nav-link nav-dropdown-toggle">
+            Blog <span class="chevron">&#9662;</span>
+          </a>
+          <div class="blog-dropdown-menu">
+            <a href="blog.html?cat=bridal-tips" class="blog-dropdown-link">
+              <div class="blog-drop-info">
+                <span class="blog-drop-title">Bridal Tips</span>
+                <span class="blog-drop-desc">Wedding Henna Prep &amp; Design Guides</span>
+              </div>
+            </a>
+            <a href="blog.html?cat=product-use" class="blog-dropdown-link">
+              <div class="blog-drop-info">
+                <span class="blog-drop-title">Product Use</span>
+                <span class="blog-drop-desc">Cones, Powder, Oils &amp; Tools Tutorials</span>
+              </div>
+            </a>
+            <a href="blog.html?cat=after-care" class="blog-dropdown-link">
+              <div class="blog-drop-info">
+                <span class="blog-drop-title">After Care</span>
+                <span class="blog-drop-desc">Balms, Oils &amp; Stain Longevity Secrets</span>
+              </div>
+            </a>
+          </div>
+        </li>
+        <li><a href="contact.html" class="nav-link">Contact</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button class="nav-icon-btn" onclick="openSearch()" title="Search">🔍</button>
+        <a href="account.html" class="nav-icon-btn" title="My Account" aria-label="My Account">👤</a>
+        <button class="nav-icon-btn" onclick="openCart()" style="position:relative" aria-label="Shopping Cart">
+          🛒<span class="nav-badge cart-badge" style="display:none">0</span>
+        </button>
+        <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile Nav -->
+  <nav class="mobile-nav" id="mobileNav">
+    <a href="index.html" class="nav-link">🏠 Home</a>
+    <a href="mehndiproduct.html" class="nav-link">🛍️ Mehndi Product</a>
+    <a href="soap.html" class="nav-link">🧼 Soap</a>
+    <a href="blog.html" class="nav-link">📝 Blog</a>
+    <a href="faq.html" class="nav-link">❓ FAQs</a>
+    <a href="contact.html" class="nav-link">📍 Contact</a>
+    <a href="account.html" class="nav-link">👤 My Account</a>
+  </nav>
+
+  <!-- ── HERO ────────────────────────────────────── -->
+  <div class="page-hero" style="min-height:200px;">
+    <div class="page-hero-content">
+      <div class="breadcrumb"><a href="index.html">Home</a><span class="breadcrumb-sep">›</span>My Account</div>
+      <h1 id="accountHeroTitle">👤 My Profile &amp; Orders</h1>
+      <p>Manage your personal details and track only your own Khushi Mehndi Studio orders.</p>
+    </div>
+  </div>
+
+  <!-- ── CONTENT ─────────────────────────────────── -->
+  <section class="section" style="padding-top:2.5rem;">
+    <div class="container" style="max-width:1000px;">
+      <!-- Admin-only banner (hidden for regular customers) -->
+      <div id="adminAccessBanner" class="account-admin-banner" style="display:none;">
+        <div>
+          <div style="font-size:0.78rem;color:var(--gold-light);font-weight:700;text-transform:uppercase;letter-spacing:0.1em;">
+            Admin Account Verified
+          </div>
+          <h3 style="font-family:var(--font-heading);margin:0.2rem 0;color:var(--white);">Access Admin Control Center</h3>
+          <p style="font-size:0.85rem;color:rgba(253,246,236,0.8);margin:0;">Manage products, stock, and customer orders.</p>
+        </div>
+        <a href="admin.html" class="btn btn-primary" style="white-space:nowrap;">⚙️ Open Admin Panel →</a>
+      </div>
+
+      <!-- Account Tabs -->
+      <div class="account-tabs-bar">
+        <button type="button" class="account-tab-btn active" id="accTabProfileBtn" onclick="switchAccountTab('profile')">
+          👤 My Profile
+        </button>
+        <button type="button" class="account-tab-btn" id="accTabOrdersBtn" onclick="switchAccountTab('orders')">
+          📦 My Orders (<span id="myOrdersCount">0</span>)
+        </button>
+        <button type="button" class="account-tab-btn account-tab-logout" onclick="window.KhushiAuth.logout()">
+          🚪 Logout
+        </button>
+      </div>
+
+      <!-- ── TAB 1: MY PROFILE ───────────────────────── -->
+      <div id="accountProfilePanel" class="account-card">
+        <div class="account-card-header">
+          <div>
+            <h3>My Profile</h3>
+            <p>Your personal account details — visible only to you.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="toggleEditProfileBtn" onclick="toggleEditProfile()">
+            ✏️ Edit Profile
+          </button>
+        </div>
+
+        <div id="profileStatusMsg" class="auth-alert" style="display:none;"></div>
+
+        <!-- Email Verification Status Banner -->
+        <div id="emailVerifyBanner" class="auth-alert auth-alert-warning" style="display:none;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;">
+          <div id="emailVerifyBannerText">
+            <strong>Email Not Verified:</strong> Please verify your email address for full account security.
+          </div>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="accResendVerifyBtn" onclick="resendAccountVerification()">
+              Resend Verification Email
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="refreshAccountVerification()">
+              Check Status
+            </button>
+          </div>
+        </div>
+
+        <!-- View Mode -->
+        <div id="profileViewMode" class="profile-info-grid">
+          <div class="profile-info-item">
+            <span class="profile-info-label">Full Name</span>
+            <span class="profile-info-value" id="profFullName">Loading...</span>
+          </div>
+          <div class="profile-info-item">
+            <span class="profile-info-label">Email Address</span>
+            <span class="profile-info-value" id="profEmail">Loading...</span>
+          </div>
+          <div class="profile-info-item">
+            <span class="profile-info-label">Mobile Number</span>
+            <span class="profile-info-value" id="profPhone">Loading...</span>
+          </div>
+          <div class="profile-info-item">
+            <span class="profile-info-label">Account Registration Date</span>
+            <span class="profile-info-value" id="profCreatedAt">Loading...</span>
+          </div>
+          <div class="profile-info-item">
+            <span class="profile-info-label">Email Verification Status</span>
+            <span class="profile-info-value" id="profVerified">Loading...</span>
+          </div>
+        </div>
+
+        <!-- Edit Mode -->
+        <form id="profileEditForm" class="profile-edit-form" style="display:none;" novalidate>
+          <div class="auth-field">
+            <label for="editFullName">Full Name</label>
+            <input type="text" id="editFullName" required placeholder="Enter your full name">
+          </div>
+          <div class="auth-field">
+            <label for="editEmailReadonly">Email Address (Cannot be changed)</label>
+            <input type="email" id="editEmailReadonly" disabled>
+          </div>
+          <div class="auth-field">
+            <label for="editPhone">Mobile Number</label>
+            <input type="tel" id="editPhone" required placeholder="+91 98765 43210">
+          </div>
+          <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-top:0.5rem;">
+            <button type="submit" class="btn btn-primary" id="saveProfileBtn">💾 Save Changes</button>
+            <button type="button" class="btn btn-outline" onclick="toggleEditProfile(false)">Cancel</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- ── TAB 2: MY ORDER HISTORY ─────────────────── -->
+      <div id="accountOrdersPanel" class="account-card" style="display:none;">
+        <div class="account-card-header">
+          <div>
+            <h3>My Order History</h3>
+            <p>Showing only orders placed with your authenticated account.</p>
+          </div>
+          <a href="mehndiproduct.html" class="btn btn-outline btn-sm">🛍️ Continue Shopping</a>
+        </div>
+
+        <div id="customerOrdersList">
+          <div style="text-align:center;padding:2.5rem;color:var(--text-light);">
+            Loading your orders...
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Order Details Modal -->
+  <div class="modal-overlay" id="orderDetailOverlay" onclick="if(event.target===this) closeOrderDetailModal()">
+    <div class="order-detail-modal" id="orderDetailModal">
+      <button class="modal-close" onclick="closeOrderDetailModal()" aria-label="Close">✕</button>
+      <div id="orderDetailContent"></div>
+    </div>
+  </div>
+
+  <!-- ── FOOTER ──────────────────────────────────── -->
+  <footer class="footer">
+    <div class="footer-bottom" style="padding:1.5rem 0;border-top:none;">
+      <div class="container"
+        style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;width:100%">
+        <a href="index.html"
+          style="color:var(--gold-light);font-family:var(--font-heading);font-size:1.1rem;font-weight:700;display:inline-flex;align-items:center;gap:0.5rem;"><img src="images/logo.png" alt="Khushi Mehndi Studio Logo" style="width:24px;height:24px;border-radius:50%;object-fit:contain;">Khushi Mehndi Studio</a>
+        <div style="display:flex;gap:1.5rem;flex-wrap:wrap;">
+          <a href="index.html" class="footer-link">Home</a>
+          <a href="mehndiproduct.html" class="footer-link">Mehndi Product</a>
+          <a href="soap.html" class="footer-link">Soap</a>
+          <a href="contact.html" class="footer-link">Contact</a>
+        </div>
+        <span>© 2026 Khushi Mehndi Studio 🇮🇳</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast-container"></div>
+
+  <!-- Firebase SDK (App, Auth, Firestore) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/products-db.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/shop.js"></script>
+  <script src="js/main.js"></script>
+
+  <script>
+    let cachedUserOrders = [];
+    let unsubscribeUserOrders = null;
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDisplayDate(iso) {
+      if (!iso) return '—';
+      try {
+        return new Date(iso).toLocaleString('en-IN', {
+          day: '2-digit', month: 'short', year: 'numeric',
+          hour: '2-digit', minute: '2-digit'
+        });
+      } catch (e) {
+        return iso;
+      }
+    }
+
+    function formatDateOnly(iso) {
+      if (!iso) return '—';
+      try {
+        return new Date(iso).toLocaleDateString('en-IN', {
+          day: '2-digit', month: 'long', year: 'numeric'
+        });
+      } catch (e) {
+        return iso;
+      }
+    }
+
+    function getStatusBadgeClass(status) {
+      const s = String(status || '').toLowerCase();
+      if (s.includes('delivered')) return 'status-delivered';
+      if (s.includes('shipped')) return 'status-shipped';
+      if (s.includes('processing')) return 'status-processing';
+      if (s.includes('cancel')) return 'status-cancelled';
+      if (s.includes('pending')) return 'status-pending';
+      return 'status-placed';
+    }
+
+    function switchAccountTab(tab) {
+      const isOrders = tab === 'orders';
+      document.getElementById('accountProfilePanel').style.display = isOrders ? 'none' : 'block';
+      document.getElementById('accountOrdersPanel').style.display = isOrders ? 'block' : 'none';
+      document.getElementById('accTabProfileBtn').classList.toggle('active', !isOrders);
+      document.getElementById('accTabOrdersBtn').classList.toggle('active', isOrders);
+      history.replaceState(null, '', `account.html?tab=${isOrders ? 'orders' : 'profile'}`);
+    }
+
+    function toggleEditProfile(forceState) {
+      const form = document.getElementById('profileEditForm');
+      const view = document.getElementById('profileViewMode');
+      const btn = document.getElementById('toggleEditProfileBtn');
+      const showEdit = typeof forceState === 'boolean' ? forceState : form.style.display === 'none';
+
+      form.style.display = showEdit ? 'grid' : 'none';
+      view.style.display = showEdit ? 'none' : 'grid';
+      btn.style.display = showEdit ? 'none' : 'inline-flex';
+      document.getElementById('profileStatusMsg').style.display = 'none';
+
+      if (showEdit) {
+        const profile = window.KhushiAuth.getUserProfile() || {};
+        const user = window.KhushiAuth.getCurrentUser();
+        document.getElementById('editFullName').value = profile.fullName || user?.displayName || '';
+        document.getElementById('editEmailReadonly').value = profile.email || user?.email || '';
+        document.getElementById('editPhone').value = profile.phone || '';
+      }
+    }
+
+    function renderProfile(profile, user) {
+      document.getElementById('profFullName').textContent = profile?.fullName || user?.displayName || '—';
+      document.getElementById('profEmail').textContent = profile?.email || user?.email || '—';
+      document.getElementById('profPhone').textContent = profile?.phone || 'Not provided';
+      document.getElementById('profCreatedAt').textContent = formatDateOnly(
+        profile?.createdAt || user?.metadata?.creationTime
+      );
+      const isVerified = Boolean(user?.emailVerified);
+      const verifiedEl = document.getElementById('profVerified');
+      if (verifiedEl) {
+        verifiedEl.textContent = isVerified ? 'Verified ✓' : 'Pending Verification';
+        verifiedEl.style.color = isVerified ? '#065f46' : '#b45309';
+      }
+      const banner = document.getElementById('emailVerifyBanner');
+      if (banner) banner.style.display = isVerified ? 'none' : 'flex';
+    }
+
+    async function resendAccountVerification() {
+      const btn = document.getElementById('accResendVerifyBtn');
+      const msgBox = document.getElementById('profileStatusMsg');
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+      try {
+        await window.KhushiAuth.sendVerificationEmail(null, 'account.html?tab=profile');
+        msgBox.className = 'auth-alert auth-alert-success';
+        msgBox.textContent = 'Verification email sent! Please check your inbox and spam folder.';
+        msgBox.style.display = 'block';
+      } catch (err) {
+        msgBox.className = 'auth-alert auth-alert-error';
+        msgBox.textContent = err.message;
+        msgBox.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Resend Verification Email';
+      }
+    }
+
+    async function refreshAccountVerification() {
+      const msgBox = document.getElementById('profileStatusMsg');
+      try {
+        const user = await window.KhushiAuth.reloadUser();
+        renderProfile(window.KhushiAuth.getUserProfile(), user);
+        msgBox.className = 'auth-alert ' + (user?.emailVerified ? 'auth-alert-success' : 'auth-alert-warning');
+        msgBox.textContent = user?.emailVerified
+          ? 'Your email address is verified!'
+          : 'Still awaiting verification. Please click the link sent to your email.';
+        msgBox.style.display = 'block';
+      } catch (err) {
+        msgBox.className = 'auth-alert auth-alert-error';
+        msgBox.textContent = err.message;
+        msgBox.style.display = 'block';
+      }
+    }
+
+    function renderUserOrders(orders) {
+      cachedUserOrders = Array.isArray(orders) ? orders : [];
+      document.getElementById('myOrdersCount').textContent = cachedUserOrders.length;
+
+      const container = document.getElementById('customerOrdersList');
+      if (!container) return;
+
+      if (cachedUserOrders.length === 0) {
+        container.innerHTML = `
+          <div style="text-align:center;padding:3rem 1.5rem;color:var(--text-light);">
+            <div style="font-size:3rem;margin-bottom:0.75rem;">🛍️</div>
+            <h4 style="color:var(--maroon-dark);margin-bottom:0.5rem;font-family:var(--font-heading);font-size:1.35rem;">
+              You haven't placed any orders yet. Start shopping with Khushi Mehndi Studio!
+            </h4>
+            <p style="font-size:0.88rem;max-width:460px;margin:0 auto 1.25rem;">
+              Explore our authentic mehndi products and handmade soaps. Every order you place will appear right here.
+            </p>
+            <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;">
+              <a href="mehndiproduct.html" class="btn btn-primary">Shop Mehndi Products</a>
+              <a href="soap.html" class="btn btn-outline">Shop Handmade Soaps</a>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = cachedUserOrders.map((o, idx) => {
+        const items = Array.isArray(o.items) ? o.items : [];
+        const status = o.status || 'Pending Confirmation';
+        const statusClass = getStatusBadgeClass(status);
+        return `
+          <div class="order-history-card" onclick="openOrderDetailModal(${idx})" role="button" tabindex="0">
+            <div class="order-history-head">
+              <div>
+                <div class="order-history-id">Order #${esc(o.id)}</div>
+                <div class="order-history-date">${esc(formatDisplayDate(o.createdAt))}</div>
+              </div>
+              <div class="order-history-meta">
+                <span class="order-status-badge ${statusClass}">${esc(status)}</span>
+                <span class="order-history-total">₹${Number(o.total || 0).toLocaleString()}</span>
+              </div>
+            </div>
+
+            <div class="order-history-items-preview">
+              ${items.slice(0, 3).map(it => {
+                const isSoap = it.categoryId === 'soap';
+                const fallback = isSoap ? 'images/soap-placeholder.svg' : 'images/mehndi-placeholder.svg';
+                const priceLabel = it.priceDisplay || `₹${Number(it.price || 0).toLocaleString()}`;
+                return `
+                  <div class="order-item-row">
+                    <img src="${esc(it.img || fallback)}" alt="${esc(it.name || 'Product')}" class="order-item-thumb" onerror="this.onerror=null;this.src='${fallback}';">
+                    <div class="order-item-details">
+                      <div class="order-item-name">${esc(it.name || it.categoryName)}</div>
+                      <div class="order-item-sub">Qty: ${Number(it.qty || 1)} · ${esc(priceLabel)}</div>
+                    </div>
+                    <div class="order-item-price">₹${(Number(it.price || 0) * Number(it.qty || 1)).toLocaleString()}</div>
+                  </div>
+                `;
+              }).join('')}
+              ${items.length > 3 ? `<div style="font-size:0.78rem;color:var(--maroon);font-weight:600;padding-top:0.25rem;">+ ${items.length - 3} more item(s) — Click to view full details</div>` : ''}
+            </div>
+
+            <div class="order-history-foot">
+              <span>${items.length} item${items.length !== 1 ? 's' : ''}</span>
+              <span class="order-view-link">View Order Details →</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openOrderDetailModal(index) {
+      const o = cachedUserOrders[index];
+      if (!o) return;
+      const items = Array.isArray(o.items) ? o.items : [];
+      const status = o.status || 'Pending Confirmation';
+      const statusClass = getStatusBadgeClass(status);
+
+      document.getElementById('orderDetailContent').innerHTML = `
+        <div class="order-detail-header">
+          <div>
+            <div style="font-size:0.78rem;color:var(--text-light);text-transform:uppercase;letter-spacing:0.08em;">Order Details</div>
+            <h2 style="font-family:var(--font-heading);color:var(--maroon-dark);margin:0.15rem 0;">Order #${esc(o.id)}</h2>
+            <div style="font-size:0.82rem;color:var(--text-mid);">${esc(formatDisplayDate(o.createdAt))}</div>
+          </div>
+          <span class="order-status-badge ${statusClass}">${esc(status)}</span>
+        </div>
+
+        <div class="order-detail-section">
+          <h4>Ordered Products (${items.length})</h4>
+          <div style="display:flex;flex-direction:column;gap:0.7rem;">
+            ${items.map(it => {
+              const isSoap = it.categoryId === 'soap';
+              const fallback = isSoap ? 'images/soap-placeholder.svg' : 'images/mehndi-placeholder.svg';
+              const priceLabel = it.priceDisplay || `₹${Number(it.price || 0).toLocaleString()}`;
+              return `
+                <div class="order-item-row" style="padding:0.55rem;background:var(--cream);border-radius:var(--radius-sm);border:1px solid var(--border);">
+                  <img src="${esc(it.img || fallback)}" alt="${esc(it.name || 'Product')}" class="order-item-thumb" style="width:54px;height:54px;" onerror="this.onerror=null;this.src='${fallback}';">
+                  <div class="order-item-details">
+                    <div class="order-item-name">${esc(it.name || it.categoryName)}</div>
+                    ${it.variation && isSoap ? `<div class="order-item-sub">Pack: ${esc(it.variation)}</div>` : ''}
+                    <div class="order-item-sub">Quantity: ${Number(it.qty || 1)} · Unit Price: ${esc(priceLabel)}</div>
+                  </div>
+                  <div class="order-item-price">₹${(Number(it.price || 0) * Number(it.qty || 1)).toLocaleString()}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="order-detail-section">
+          <h4>Order Summary</h4>
+          <div class="order-summary-row"><span>Subtotal</span><span>₹${Number(o.subtotal || 0).toLocaleString()}</span></div>
+          <div class="order-summary-row"><span>Shipping</span><span>${Number(o.shipping || 0) === 0 ? 'FREE' : '₹' + Number(o.shipping).toLocaleString()}</span></div>
+          <div class="order-summary-row order-summary-grand"><span>Total Amount</span><span>₹${Number(o.total || 0).toLocaleString()}</span></div>
+        </div>
+
+        ${o.customer && (o.customer.name || o.customer.phone || o.customer.address) ? `
+          <div class="order-detail-section">
+            <h4>Delivery Details</h4>
+            <div style="font-size:0.86rem;color:var(--text-mid);line-height:1.6;">
+              ${o.customer.name ? `<div><strong>Name:</strong> ${esc(o.customer.name)}</div>` : ''}
+              ${o.customer.phone ? `<div><strong>Phone:</strong> ${esc(o.customer.phone)}</div>` : ''}
+              ${o.customer.address ? `<div><strong>Address:</strong> ${esc(o.customer.address)}</div>` : ''}
+            </div>
+          </div>
+        ` : ''}
+
+        <div style="text-align:center;font-size:0.78rem;color:var(--text-light);margin-top:1rem;">
+          Need help with this order? Contact Khushi Mehndi Studio on WhatsApp:
+          <a href="https://wa.me/917801875673?text=${encodeURIComponent('Hello! I have a question about Order #' + o.id)}" target="_blank" rel="noopener noreferrer" style="color:#128C7E;font-weight:700;">+91 78018 75673</a>
+        </div>
+      `;
+
+      document.getElementById('orderDetailOverlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeOrderDetailModal() {
+      document.getElementById('orderDetailOverlay').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // Handle Profile Update Form
+    document.getElementById('profileEditForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msgBox = document.getElementById('profileStatusMsg');
+      const saveBtn = document.getElementById('saveProfileBtn');
+      const fullName = document.getElementById('editFullName').value.trim();
+      const phone = document.getElementById('editPhone').value.trim();
+
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving...';
+      try {
+        const updated = await window.KhushiAuth.updateProfile({ fullName, phone });
+        renderProfile(updated, window.KhushiAuth.getCurrentUser());
+        toggleEditProfile(false);
+        msgBox.className = 'auth-alert auth-alert-success';
+        msgBox.textContent = 'Profile updated successfully!';
+        msgBox.style.display = 'block';
+      } catch (err) {
+        msgBox.className = 'auth-alert auth-alert-error';
+        msgBox.textContent = err.message || 'Could not update profile.';
+        msgBox.style.display = 'block';
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = '💾 Save Changes';
+      }
+    });
+
+    // Initialize once Auth is verified
+    window.KhushiAuth.ready().then(({ user, profile, isAdmin }) => {
+      if (!user) return; // auth.js already redirected to login.html
+
+      if (isAdmin) {
+        document.getElementById('adminAccessBanner').style.display = 'flex';
+      }
+
+      renderProfile(profile, user);
+
+      // Select tab from URL (?tab=orders or ?tab=profile)
+      const tabParam = new URLSearchParams(location.search).get('tab');
+      if (tabParam === 'orders') {
+        switchAccountTab('orders');
+      } else {
+        switchAccountTab('profile');
+      }
+
+      // Real-time listener strictly scoped to the logged-in user's UID
+      if (unsubscribeUserOrders) unsubscribeUserOrders();
+      unsubscribeUserOrders = window.FirebaseDB.listenToUserOrders(
+        user.uid,
+        (orders) => renderUserOrders(orders),
+        (err) => {
+          document.getElementById('customerOrdersList').innerHTML = `
+            <div style="text-align:center;padding:2rem;color:#991b1b;">
+              Could not load your orders right now. Please refresh or try again shortly.
+              <div style="font-size:0.78rem;color:var(--text-light);margin-top:0.35rem;">${esc(err?.message || '')}</div>
+            </div>
+          `;
+        }
+      );
+    });
+  </script>
+</body>
+
+</html>

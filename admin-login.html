@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login | Khushi Mehndi Studio</title>
+  <meta name="description" content="Authorized Admin Login portal for Khushi Mehndi Studio. Secured with Firebase Authentication, Email Verification, and custom role claims.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="images/logo.png">
+</head>
+
+<body class="auth-page-body" data-public-page="true">
+  <div class="auth-page-wrapper">
+    <div class="auth-shell">
+      <!-- Left Brand Panel -->
+      <div class="auth-brand-panel">
+        <div class="auth-brand-pattern"></div>
+        <div class="auth-brand-content">
+          <div class="auth-logo-circle">
+            <img src="images/logo.png" alt="Khushi Mehndi Studio Logo">
+          </div>
+          <div class="auth-brand-label">Restricted Studio Portal</div>
+          <h1 class="auth-brand-title">Admin <em>Control</em> Center</h1>
+          <p class="auth-brand-desc">
+            Authorized administrators only. Access requires Firebase Authentication, a verified email address, and the server-assigned <code>admin: true</code> custom role claim.
+          </p>
+          <div class="auth-trust-list">
+            <div class="auth-trust-item">
+              <span>🛡️</span>
+              <div><strong>Backend Role Authorization</strong><br>Email alone never grants admin privileges.</div>
+            </div>
+            <div class="auth-trust-item">
+              <span>✉️</span>
+              <div><strong>Email Verification Enforced</strong><br>Unverified accounts cannot enter the dashboard.</div>
+            </div>
+            <div class="auth-trust-item">
+              <span>🔒</span>
+              <div><strong>Zero Hardcoded Passwords</strong><br>Credentials are verified solely by Firebase Auth.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Admin Login Form Panel -->
+      <div class="auth-form-panel">
+        <div class="auth-mobile-brand">
+          <img src="images/logo.png" alt="Khushi Mehndi Studio Logo">
+          <div>
+            <div class="auth-mobile-brand-name">Khushi Mehndi Studio</div>
+            <div class="auth-mobile-brand-tag">Admin Control Center</div>
+          </div>
+        </div>
+
+        <!-- Backend Setup Diagnostic Notice -->
+        <div id="adminSetupNotice" class="auth-alert auth-alert-warning" style="display:none;">
+          <strong>Firebase Setup Required</strong><br>
+          <span id="adminSetupDetail">Connect your Firebase project before signing into the Admin Panel.</span>
+          <div style="margin-top:0.35rem;font-size:0.78rem;">See <code>FIREBASE_SETUP.md</code> and <code>.env.example</code>.</div>
+        </div>
+
+        <!-- Feedback Banner -->
+        <div id="adminAuthMessage" class="auth-alert" style="display:none;" role="alert"></div>
+
+        <!-- Admin Email Verification Pending Panel -->
+        <div id="adminVerifyPanel" style="display:none;flex-direction:column;gap:0.85rem;margin-bottom:1rem;">
+          <div class="auth-alert auth-alert-warning" style="margin-bottom:0;">
+            <strong>Email Verification Required</strong><br>
+            Please verify your email. A verification link has been sent to your registered email address.
+            <div id="verifyEmailAddr" style="margin-top:0.3rem;font-weight:700;"></div>
+          </div>
+          <button type="button" class="btn btn-primary auth-submit-btn" id="adminCheckVerifiedBtn" onclick="checkAdminVerificationStatus()">
+            ✅ I've Verified — Check Status &amp; Continue
+          </button>
+          <button type="button" class="auth-guest-btn" id="adminResendVerifyBtn" onclick="resendAdminVerification()">
+            ✉️ Resend Verification Email
+          </button>
+          <button type="button" class="auth-text-link" style="align-self:center;" onclick="window.KhushiAuth.logout('admin-login.html')">
+            Sign out and use a different account
+          </button>
+        </div>
+
+        <!-- Admin Login Form -->
+        <form id="adminLoginForm" class="auth-form" novalidate>
+          <div class="auth-form-heading">
+            <h2>Admin Sign In</h2>
+            <p>Enter your authorized administrator email and password.</p>
+          </div>
+
+          <div class="auth-field">
+            <label for="adminEmail">Admin Email Address</label>
+            <input type="email" id="adminEmail" name="email" placeholder="Enter admin email" autocomplete="username" required>
+          </div>
+
+          <div class="auth-field">
+            <label for="adminPassword">Password</label>
+            <div class="auth-password-wrap">
+              <input type="password" id="adminPassword" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+              <button type="button" class="auth-pw-toggle" onclick="toggleAdminPw(this)" aria-label="Show password">
+                Show
+              </button>
+            </div>
+          </div>
+
+          <div class="auth-form-row">
+            <button type="button" class="auth-text-link" onclick="handleAdminForgotPassword()">
+              Forgot Password?
+            </button>
+          </div>
+
+          <button type="submit" class="btn btn-primary auth-submit-btn" id="adminLoginSubmitBtn">
+            Sign In to Admin Dashboard →
+          </button>
+        </form>
+
+        <div class="auth-guest-divider" style="margin-top:1rem;"><span>OR</span></div>
+
+        <div style="display:flex;justify-content:center;gap:1.25rem;flex-wrap:wrap;margin-top:0.85rem;">
+          <a href="login.html" class="auth-text-link">← Customer Login</a>
+          <a href="index.html" class="auth-text-link" onclick="window.KhushiAuth.continueAsGuest('index.html');return false;">Browse Store as Guest</a>
+        </div>
+
+        <div class="auth-footer-note">
+          © 2026 Khushi Mehndi Studio · Secured by Firebase Auth &amp; Custom Claims
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (App, Auth, Firestore) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-db.js"></script>
+  <script src="js/auth.js"></script>
+
+  <script>
+    function showAdminMsg(text, type = 'error') {
+      const box = document.getElementById('adminAuthMessage');
+      if (!box) return;
+      const cls = type === 'success' ? 'auth-alert-success' : (type === 'info' ? 'auth-alert-warning' : 'auth-alert-error');
+      box.className = 'auth-alert ' + cls;
+      box.textContent = text;
+      box.style.display = 'block';
+    }
+
+    function clearAdminMsg() {
+      const box = document.getElementById('adminAuthMessage');
+      if (box) box.style.display = 'none';
+    }
+
+    function toggleAdminPw(btn) {
+      const input = document.getElementById('adminPassword');
+      if (!input) return;
+      const isPw = input.type === 'password';
+      input.type = isPw ? 'text' : 'password';
+      btn.textContent = isPw ? 'Hide' : 'Show';
+      btn.setAttribute('aria-label', isPw ? 'Hide password' : 'Show password');
+    }
+
+    function showVerifyState(email) {
+      document.getElementById('adminLoginForm').style.display = 'none';
+      const panel = document.getElementById('adminVerifyPanel');
+      panel.style.display = 'flex';
+      document.getElementById('verifyEmailAddr').textContent = email || '';
+    }
+
+    window.KhushiAuth.ready().then(({ configured, user, hasAdminClaim, isAdmin, emailVerified }) => {
+      if (!configured) {
+        document.getElementById('adminSetupNotice').style.display = 'block';
+        const diag = window.FirebaseDB?.getDiagnostics?.();
+        if (diag && diag.detail) {
+          document.getElementById('adminSetupDetail').textContent = diag.detail;
+        }
+        return;
+      }
+
+      if (user && isAdmin && emailVerified) {
+        location.replace('admin.html');
+        return;
+      }
+
+      if (user && hasAdminClaim && !emailVerified) {
+        showVerifyState(user.email);
+        return;
+      }
+
+      if (user && !hasAdminClaim) {
+        showAdminMsg('The currently signed-in account does not have authorized admin privileges. Sign in with an authorized admin account.');
+      }
+    });
+
+    document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearAdminMsg();
+      const email = document.getElementById('adminEmail').value.trim();
+      const password = document.getElementById('adminPassword').value;
+      const btn = document.getElementById('adminLoginSubmitBtn');
+
+      if (!email || !password) {
+        showAdminMsg('Please enter both your Admin Email and Password.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Verifying credentials...';
+      try {
+        const result = await window.KhushiAuth.adminLogin(email, password);
+        if (result.status === 'unverified') {
+          showVerifyState(result.user.email);
+          if (result.emailSent) {
+            showAdminMsg('Please verify your email. A verification link has been sent to your registered email address.', 'info');
+          } else {
+            showAdminMsg('Your email is not verified yet. ' + (result.emailError || 'Click "Resend Verification Email" below.'), 'info');
+          }
+          return;
+        }
+        if (result.status === 'authorized') {
+          showAdminMsg('Admin verified! Opening Admin Dashboard...', 'success');
+          setTimeout(() => location.replace('admin.html'), 350);
+        }
+      } catch (err) {
+        showAdminMsg(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sign In to Admin Dashboard →';
+      }
+    });
+
+    async function resendAdminVerification() {
+      const btn = document.getElementById('adminResendVerifyBtn');
+      btn.disabled = true;
+      btn.textContent = 'Sending verification email...';
+      try {
+        await window.KhushiAuth.sendVerificationEmail(null, 'admin-login.html');
+        showAdminMsg('Verification email resent! Check your inbox and spam folder.', 'success');
+      } catch (err) {
+        showAdminMsg(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✉️ Resend Verification Email';
+      }
+    }
+
+    async function checkAdminVerificationStatus() {
+      const btn = document.getElementById('adminCheckVerifiedBtn');
+      btn.disabled = true;
+      btn.textContent = 'Checking verification status...';
+      try {
+        const user = await window.KhushiAuth.reloadUser();
+        if (!user) {
+          showAdminMsg('Session expired. Please sign in again.');
+          document.getElementById('adminVerifyPanel').style.display = 'none';
+          document.getElementById('adminLoginForm').style.display = 'flex';
+          return;
+        }
+        if (!user.emailVerified) {
+          showAdminMsg('Email is still not verified. Please click the verification link sent to your email inbox first.', 'info');
+          return;
+        }
+        if (!window.KhushiAuth.hasAdminClaim()) {
+          await window.KhushiAuth.logout('admin-login.html');
+          return;
+        }
+        showAdminMsg('Email & admin role verified! Opening Admin Dashboard...', 'success');
+        setTimeout(() => location.replace('admin.html'), 350);
+      } catch (err) {
+        showAdminMsg(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✅ I've Verified — Check Status & Continue";
+      }
+    }
+
+    async function handleAdminForgotPassword() {
+      clearAdminMsg();
+      const email = document.getElementById('adminEmail').value.trim();
+      if (!email) {
+        showAdminMsg('Enter your Admin Email Address first, then click Forgot Password.');
+        document.getElementById('adminEmail').focus();
+        return;
+      }
+      try {
+        await window.KhushiAuth.sendPasswordReset(email);
+        showAdminMsg('Password reset link sent to your email address. Please check your inbox.', 'success');
+      } catch (err) {
+        showAdminMsg(err.message);
+      }
+    }
+  </script>
+</body>
+
+</html>
