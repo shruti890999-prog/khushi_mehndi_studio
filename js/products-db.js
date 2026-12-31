@@ -3679,18 +3679,39 @@ Avoid petroleum-based jellies (like Vaseline) during the first 24 hours, as petr
         }
       });
       const products = this.getAllVariations(true).map(p => ({ ...p, active: p.active !== false }));
-      return { categories, subcategories: Array.from(subMap.values()), products };
+      const soaps = this.getSoaps().map(s => ({ ...s, sku: s.sku || s.id, id: s.id || s.sku }));
+      return { categories, subcategories: Array.from(subMap.values()), products, soaps };
+    }
+
+    applyFirestoreSoaps(soaps) {
+      if (!Array.isArray(soaps) || (soaps.length === 0 && !this._soapsCloudSynced)) return false;
+      this.soaps = soaps;
+      this._soapsCloudSynced = true;
+      this.cloudSynced = true;
+      window.SOAPS = [...this.soaps];
+      window.dispatchEvent(new CustomEvent('mehndi_soaps_updated', {
+        detail: { source: 'firestore', count: this.soaps.length, timestamp: Date.now() }
+      }));
+      return true;
     }
 
     startFirestoreCatalogSync() {
       if (this._unsubCatalog || typeof window === 'undefined' || !window.FirebaseDB) return;
       if (typeof window.FirebaseDB.ensureReady !== 'function') return;
       window.FirebaseDB.ensureReady().then(ok => {
-        if (!ok || typeof window.FirebaseDB.listenToCatalog !== 'function') return;
-        this._unsubCatalog = window.FirebaseDB.listenToCatalog(
-          (catalog) => this.applyFirestoreCatalog(catalog),
-          (err) => console.warn('[MehndiDB] Firestore catalog sync warning:', err)
-        );
+        if (!ok) return;
+        if (typeof window.FirebaseDB.listenToCatalog === 'function') {
+          this._unsubCatalog = window.FirebaseDB.listenToCatalog(
+            (catalog) => this.applyFirestoreCatalog(catalog),
+            (err) => console.warn('[MehndiDB] Firestore catalog sync warning:', err)
+          );
+        }
+        if (typeof window.FirebaseDB.listenToSoaps === 'function') {
+          this._unsubSoaps = window.FirebaseDB.listenToSoaps(
+            (soaps) => this.applyFirestoreSoaps(soaps),
+            (err) => console.warn('[MehndiDB] Firestore soaps sync warning:', err)
+          );
+        }
       });
     }
 
@@ -3770,16 +3791,67 @@ Avoid petroleum-based jellies (like Vaseline) during the first 24 hours, as petr
       return true;
     }
 
+    addSoap(soapData) {
+      if (!soapData) return null;
+      const sku = soapData.sku || soapData.id || ('soap-' + Date.now().toString(36));
+      const price = Number(soapData.price) || 0;
+      const newSoap = {
+        sku,
+        id: soapData.id || sku,
+        name: soapData.name || 'New Soap',
+        categoryId: 'soap',
+        categoryName: 'Handmade Soap',
+        price,
+        original: soapData.original ? Number(soapData.original) : null,
+        img: soapData.img || 'images/soap-placeholder.svg',
+        imgs: Array.isArray(soapData.imgs) && soapData.imgs.length > 0 ? soapData.imgs : [soapData.img || 'images/soap-placeholder.svg'],
+        badge: soapData.badge || null,
+        naturalBadge: soapData.naturalBadge || '🌿 Natural',
+        stock: soapData.stock || 'in-stock',
+        stockCount: soapData.stockCount !== undefined ? Number(soapData.stockCount) : 50,
+        rating: Number(soapData.rating) || 4.8,
+        reviews: Number(soapData.reviews) || 0,
+        unit: soapData.unit || 'bar',
+        description: soapData.description || '',
+        variants: Array.isArray(soapData.variants) && soapData.variants.length > 0
+          ? soapData.variants
+          : [{ name: 'Pack of 1', price, original: soapData.original ? Number(soapData.original) : null }],
+        benefits: Array.isArray(soapData.benefits) ? soapData.benefits : []
+      };
+      this.soaps.push(newSoap);
+      window.SOAPS = [...this.soaps];
+      this.persistSoaps();
+      return newSoap;
+    }
+
+    updateSoapDetails(sku, updates) {
+      const item = this.soaps.find(s => s.sku === sku || s.id === sku);
+      if (!item) return false;
+      Object.assign(item, updates);
+      if (updates.price !== undefined && Array.isArray(item.variants) && item.variants.length > 0) {
+        item.variants[0].price = Number(updates.price);
+      }
+      window.SOAPS = [...this.soaps];
+      this.persistSoaps();
+      return true;
+    }
+
+    deleteSoap(sku) {
+      const idx = this.soaps.findIndex(s => s.sku === sku || s.id === sku);
+      if (idx === -1) return false;
+      this.soaps.splice(idx, 1);
+      window.SOAPS = [...this.soaps];
+      this.persistSoaps();
+      return true;
+    }
+
     syncSoapImagesFromDefaults() {
       let updated = false;
       this.soaps.forEach(soap => {
         const def = DEFAULT_SOAPS.find(d => d.id === soap.id || d.sku === soap.sku);
-        if (def) {
+        if (def && (!soap.img || String(soap.img).includes('placeholder.svg'))) {
           soap.img = def.img;
           soap.imgs = def.imgs;
-          soap.variants = def.variants;
-          soap.price = def.price;
-          soap.original = def.original;
           updated = true;
         }
       });

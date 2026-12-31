@@ -11,13 +11,23 @@ service firebase.storage {
         && request.auth.token.email_verified == true;
     }
 
-    // Product images: public read, verified-admin write only, image type & <= 5MB
+    // Product & category images: public read, verified-admin write only, image type & <= 5MB
     match /products/{allPaths=**} {
       allow read: if true;
       allow write: if isVerifiedAdmin()
         && request.resource.size <= 5 * 1024 * 1024
         && request.resource.contentType.matches('image/(jpeg|jpg|png|webp|gif)');
       allow delete: if isVerifiedAdmin();
+    }
+
+    // Admin profile avatars: verified admin owner write only, image type & <= 5MB
+    match /admin-profiles/{userId}/{allPaths=**} {
+      allow read: if isVerifiedAdmin() && request.auth.uid == userId;
+      allow write: if isVerifiedAdmin()
+        && request.auth.uid == userId
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|jpg|png|webp|gif)');
+      allow delete: if isVerifiedAdmin() && request.auth.uid == userId;
     }
 
     match /{allPaths=**} {

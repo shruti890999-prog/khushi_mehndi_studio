@@ -94,7 +94,7 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.keys().hasAll(['uid', 'fullName', 'email', 'phone', 'createdAt'])
-        && request.resource.data.keys().hasOnly(['uid', 'fullName', 'email', 'phone', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['uid', 'fullName', 'email', 'phone', 'photoURL', 'createdAt', 'updatedAt'])
         && request.resource.data.fullName is string
         && request.resource.data.fullName.size() >= 2
         && request.resource.data.fullName.size() <= 100
@@ -106,7 +106,7 @@ service cloud.firestore {
         && request.resource.data.uid == resource.data.uid
         && request.resource.data.email == resource.data.email
         && request.resource.data.createdAt == resource.data.createdAt
-        && request.resource.data.keys().hasOnly(['uid', 'fullName', 'email', 'phone', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['uid', 'fullName', 'email', 'phone', 'photoURL', 'createdAt', 'updatedAt'])
         && request.resource.data.fullName is string
         && request.resource.data.fullName.size() >= 2
         && request.resource.data.fullName.size() <= 100

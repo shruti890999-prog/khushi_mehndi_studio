@@ -638,7 +638,22 @@
     return true;
   }
 
-  async function migrateCatalogToFirestore({ categories = [], subcategories = [], products = [] }) {
+  function listenToSoaps(callback, onError) {
+    if (!isConfigured || !db) return () => {};
+    return db.collection('soaps').onSnapshot(snap => {
+      const soaps = [];
+      snap.forEach(doc => soaps.push({ sku: doc.id, id: doc.id, ...doc.data() }));
+      soaps.sort((a, b) => {
+        const na = parseInt(String(a.sku || '').replace(/\D/g, ''), 10);
+        const nb = parseInt(String(b.sku || '').replace(/\D/g, ''), 10);
+        if (Number.isFinite(na) && Number.isFinite(nb) && na !== nb) return na - nb;
+        return String(a.name || '').localeCompare(String(b.name || ''));
+      });
+      callback(soaps);
+    }, err => onError && onError(err));
+  }
+
+  async function migrateCatalogToFirestore({ categories = [], subcategories = [], products = [], soaps = [] }) {
     await requireVerifiedAdmin();
     const now = new Date().toISOString();
     // Firestore batches allow up to 500 writes each; split cleanly
@@ -664,13 +679,92 @@
         data: { ...prod, active: prod.active !== false, updatedAt: now }
       });
     });
+    soaps.forEach((soap) => {
+      const sku = soap && (soap.sku || soap.id);
+      if (!sku) return;
+      ops.push({
+        ref: db.collection('soaps').doc(sku),
+        data: { ...soap, sku, id: soap.id || sku, updatedAt: now }
+      });
+    });
 
     for (let i = 0; i < ops.length; i += 400) {
       const batch = db.batch();
       ops.slice(i, i + 400).forEach(op => batch.set(op.ref, op.data, { merge: true }));
       await batch.commit();
     }
-    return { categories: categories.length, subcategories: subcategories.length, products: products.length };
+    return { categories: categories.length, subcategories: subcategories.length, products: products.length, soaps: soaps.length };
+  }
+
+  async function updateAdminProfile(updates) {
+    const user = await requireVerifiedAdmin();
+    const allowed = {
+      fullName: String(updates.fullName || '').trim(),
+      phone: String(updates.phone || '').trim(),
+      updatedAt: new Date().toISOString()
+    };
+    if (updates.photoURL !== undefined) {
+      allowed.photoURL = String(updates.photoURL || '').trim();
+    }
+    const docRef = db.collection('users').doc(user.uid);
+    const snap = await docRef.get();
+    if (!snap.exists) {
+      const payload = {
+        uid: user.uid,
+        fullName: allowed.fullName || user.displayName || 'Admin',
+        email: String(user.email || '').trim().toLowerCase(),
+        phone: allowed.phone || '+910000000000',
+        ...(allowed.photoURL !== undefined ? { photoURL: allowed.photoURL } : {}),
+        createdAt: user.metadata?.creationTime
+          ? new Date(user.metadata.creationTime).toISOString()
+          : new Date().toISOString(),
+        updatedAt: allowed.updatedAt
+      };
+      await docRef.set(payload);
+    } else {
+      await docRef.update(allowed);
+    }
+    if (typeof user.updateProfile === 'function') {
+      const authUpdates = {};
+      if (allowed.fullName) authUpdates.displayName = allowed.fullName;
+      if (allowed.photoURL !== undefined) authUpdates.photoURL = allowed.photoURL || null;
+      if (Object.keys(authUpdates).length > 0) await user.updateProfile(authUpdates);
+    }
+    const fresh = await docRef.get();
+    return fresh.data();
+  }
+
+  async function uploadAdminAvatar(file) {
+    const user = await requireVerifiedAdmin();
+    if (!storage) {
+      throw new Error('Firebase Storage is not loaded. Enable Storage in Firebase Console.');
+    }
+    if (!file) throw new Error('No image file selected.');
+    const allowed = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
+    if (!allowed.includes(file.type)) {
+      throw new Error('Invalid image type. Please upload JPG, PNG, WebP, or GIF.');
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      throw new Error('Image is too large. Maximum allowed size is 5 MB.');
+    }
+    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const storagePath = `admin-profiles/${user.uid}/avatar-${Date.now()}.${ext}`;
+    const ref = storage.ref(storagePath);
+    const snap = await ref.put(file, { contentType: file.type });
+    const url = await snap.ref.getDownloadURL();
+    return { url, path: storagePath };
+  }
+
+  async function changeAdminPassword(currentPassword, newPassword) {
+    const user = await requireVerifiedAdmin();
+    if (!currentPassword) throw new Error('Please enter your current password.');
+    if (!newPassword || newPassword.length < 6) {
+      throw new Error('New password must be at least 6 characters long.');
+    }
+    const cred = firebase.auth.EmailAuthProvider.credential(user.email, currentPassword);
+    await user.reauthenticateWithCredential(cred);
+    await user.updatePassword(newPassword);
+    return true;
   }
 
   // ── 7. Firebase Storage Image Upload / Delete ───────────────────
@@ -737,6 +831,7 @@
     saveWebsiteSettings: saveWebsiteSettings,
     fetchCatalog: fetchCatalog,
     listenToCatalog: listenToCatalog,
+    listenToSoaps: listenToSoaps,
     saveCategory: saveCategoryToFirestore,
     deleteCategory: deleteCategoryFromFirestore,
     saveSubcategory: saveSubcategoryToFirestore,
@@ -748,6 +843,9 @@
     saveBlog: saveBlogToFirestore,
     deleteBlog: deleteBlogFromFirestore,
     migrateCatalog: migrateCatalogToFirestore,
+    updateAdminProfile: updateAdminProfile,
+    uploadAdminAvatar: uploadAdminAvatar,
+    changeAdminPassword: changeAdminPassword,
     uploadProductImage: uploadProductImage,
     deleteStorageImage: deleteStorageImage
   };

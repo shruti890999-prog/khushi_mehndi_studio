@@ -34,6 +34,12 @@
         <button type="button" class="adm-nav-item" data-tab="products" onclick="switchAdminTab('products')">
           <span class="adm-nav-icon">📦</span> Manage Mehndi Products
         </button>
+        <button type="button" class="adm-nav-item" data-tab="soaps" onclick="switchAdminTab('soaps')">
+          <span class="adm-nav-icon">🧼</span> Manage Soap Products
+        </button>
+        <button type="button" class="adm-nav-item" data-tab="all-products" onclick="switchAdminTab('all-products')">
+          <span class="adm-nav-icon">🛍️</span> Manage All Products
+        </button>
         <button type="button" class="adm-nav-item" data-tab="categories" onclick="switchAdminTab('categories')">
           <span class="adm-nav-icon">🗂️</span> Manage Categories
         </button>
@@ -48,11 +54,14 @@
           <span class="adm-nav-badge" id="navOrdersCount">0</span>
         </button>
         <button type="button" class="adm-nav-item" data-tab="users" onclick="switchAdminTab('users')">
-          <span class="adm-nav-icon">👥</span> Manage Users
+          <span class="adm-nav-icon">👥</span> Manage Customers
           <span class="adm-nav-badge" id="navUsersCount">0</span>
         </button>
         <button type="button" class="adm-nav-item" data-tab="blogs" onclick="switchAdminTab('blogs')">
           <span class="adm-nav-icon">📝</span> Blog Posts
+        </button>
+        <button type="button" class="adm-nav-item" data-tab="profile" onclick="switchAdminTab('profile')">
+          <span class="adm-nav-icon">👤</span> Admin Profile
         </button>
         <button type="button" class="adm-nav-item" data-tab="settings" onclick="switchAdminTab('settings')">
           <span class="adm-nav-icon">🌐</span> Website Info
@@ -96,17 +105,38 @@
         <section id="panel-dashboard" class="adm-panel active">
           <div class="adm-kpi-grid">
             <div class="adm-kpi-card">
-              <div class="adm-kpi-icon">📦</div>
-              <div>
-                <div class="adm-kpi-val" id="kpiTotalProducts">104</div>
-                <div class="adm-kpi-lbl">Total Products (Mehndi + <span id="kpiSoapCount">22</span> Soaps)</div>
-              </div>
-            </div>
-            <div class="adm-kpi-card">
               <div class="adm-kpi-icon">🗂️</div>
               <div>
                 <div class="adm-kpi-val" id="kpiTotalCategories">12</div>
                 <div class="adm-kpi-lbl">Total Categories</div>
+              </div>
+            </div>
+            <div class="adm-kpi-card">
+              <div class="adm-kpi-icon">🏷️</div>
+              <div>
+                <div class="adm-kpi-val" id="kpiTotalSubcategories">0</div>
+                <div class="adm-kpi-lbl">Total Subcategories</div>
+              </div>
+            </div>
+            <div class="adm-kpi-card">
+              <div class="adm-kpi-icon">📦</div>
+              <div>
+                <div class="adm-kpi-val" id="kpiTotalProducts">104</div>
+                <div class="adm-kpi-lbl">Total Mehndi Products</div>
+              </div>
+            </div>
+            <div class="adm-kpi-card">
+              <div class="adm-kpi-icon">🧼</div>
+              <div>
+                <div class="adm-kpi-val" id="kpiSoapCount">22</div>
+                <div class="adm-kpi-lbl">Total Soap Products</div>
+              </div>
+            </div>
+            <div class="adm-kpi-card">
+              <div class="adm-kpi-icon">👥</div>
+              <div>
+                <div class="adm-kpi-val" id="kpiTotalUsers">0</div>
+                <div class="adm-kpi-lbl">Registered Customers</div>
               </div>
             </div>
             <div class="adm-kpi-card">
@@ -116,20 +146,13 @@
                 <div class="adm-kpi-lbl">Total Orders</div>
               </div>
             </div>
-            <div class="adm-kpi-card">
-              <div class="adm-kpi-icon">👥</div>
-              <div>
-                <div class="adm-kpi-val" id="kpiTotalUsers">0</div>
-                <div class="adm-kpi-lbl">Total Registered Users</div>
-              </div>
-            </div>
           </div>
 
           <div class="adm-card" style="margin-top:1.5rem;">
             <div class="adm-card-head">
               <div>
                 <h3>Cloud Firestore Synchronization</h3>
-                <p>Sync your existing 12 categories, derived subcategories, and 104 exact Mehndi products into Cloud Firestore so Firestore becomes the live central database.</p>
+                <p>Sync your 12 categories, derived subcategories, 104 Mehndi products, and 22 Soap products into Cloud Firestore so both Admin and Customer sides stay live-synced.</p>
               </div>
               <button type="button" class="btn btn-primary btn-sm" id="btnMigrateCatalog" onclick="migrateExistingCatalog()">
                 ☁️ Sync Catalog to Firestore
@@ -146,10 +169,11 @@
               </div>
             </div>
             <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
-              <button type="button" class="btn btn-primary btn-sm" onclick="switchAdminTab('products');openProductEditorModal();">➕ Add New Product</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="switchAdminTab('products');openProductEditorModal();">➕ Add Mehndi Product</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="switchAdminTab('soaps');openSoapEditorModal();">🧼 Add Soap Product</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="switchAdminTab('categories');openCategoryModal();">🗂️ Add Category</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="switchAdminTab('subcategories');openSubcategoryModal();">🏷️ Add Subcategory</button>
-              <button type="button" class="btn btn-outline btn-sm" onclick="switchAdminTab('images');">🖼️ Manage Images</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="switchAdminTab('all-products');">🛍️ All Products</button>
               <button type="button" class="btn btn-outline btn-sm" onclick="switchAdminTab('orders');">📋 View All Orders</button>
             </div>
           </div>
@@ -196,6 +220,86 @@
                   </tr>
                 </thead>
                 <tbody id="productsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ═══ TAB: MANAGE SOAP PRODUCTS ═════════════════ -->
+        <section id="panel-soaps" class="adm-panel" style="display:none;">
+          <div class="adm-card">
+            <div class="adm-card-head">
+              <div>
+                <h3>Manage Handmade Soap Products</h3>
+                <p>Add, edit, price, upload images, update stock, or delete soap products. Changes sync live to Firestore and <code>soap.html</code>.</p>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openSoapEditorModal()">➕ Add New Soap</button>
+            </div>
+            <div class="adm-toolbar">
+              <input type="text" id="soapSearchAdminInput" oninput="renderSoapsTable()" placeholder="Search soap name or SKU..." class="adm-input">
+              <select id="soapStockAdminFilter" onchange="renderSoapsTable()" class="adm-select">
+                <option value="all">All Stock Status</option>
+                <option value="in-stock">In Stock</option>
+                <option value="low-stock">Low Stock</option>
+                <option value="out-of-stock">Out of Stock</option>
+              </select>
+            </div>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Soap &amp; Image</th>
+                    <th>Price (₹)</th>
+                    <th>Unit</th>
+                    <th>Stock</th>
+                    <th>Badge</th>
+                    <th style="text-align:right;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="soapsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ═══ TAB: MANAGE ALL PRODUCTS ══════════════════ -->
+        <section id="panel-all-products" class="adm-panel" style="display:none;">
+          <div class="adm-card">
+            <div class="adm-card-head">
+              <div>
+                <h3>Manage All Products (Mehndi + Soaps)</h3>
+                <p>Unified live catalog across all Mehndi categories and Handmade Soaps.</p>
+              </div>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary btn-sm" onclick="openProductEditorModal()">➕ Add Mehndi</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="openSoapEditorModal()">🧼 Add Soap</button>
+              </div>
+            </div>
+            <div class="adm-toolbar">
+              <input type="text" id="allProdSearchInput" oninput="renderAllProductsTable()" placeholder="Search any product name, SKU, or category..." class="adm-input">
+              <select id="allProdTypeFilter" onchange="renderAllProductsTable()" class="adm-select">
+                <option value="all">All Types</option>
+                <option value="mehndi">Mehndi Products</option>
+                <option value="soap">Soap Products</option>
+              </select>
+              <select id="allProdStockFilter" onchange="renderAllProductsTable()" class="adm-select">
+                <option value="all">All Stock</option>
+                <option value="in-stock">In Stock</option>
+                <option value="out-of-stock">Out of Stock</option>
+              </select>
+            </div>
+            <div class="admin-table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Product &amp; Image</th>
+                    <th>Type / Category</th>
+                    <th>Price (₹)</th>
+                    <th>Stock</th>
+                    <th style="text-align:right;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="allProductsTableBody"></tbody>
               </table>
             </div>
           </div>
@@ -304,8 +408,8 @@
           <div class="adm-card">
             <div class="adm-card-head">
               <div>
-                <h3>Registered Users</h3>
-                <p>Customer accounts stored in Cloud Firestore (passwords are never stored or visible).</p>
+                <h3>Manage Registered Customers</h3>
+                <p>Customer accounts stored in Cloud Firestore (passwords are never stored or visible). Account deletion runs strictly server-side via Firebase Admin SDK so orders and business records remain safe.</p>
               </div>
               <input type="text" id="adminUserSearchInput" oninput="renderAdminUsersTable()" placeholder="Search name, email or mobile..." class="adm-input">
             </div>
@@ -318,11 +422,64 @@
                     <th>Mobile Number</th>
                     <th>Registration Date</th>
                     <th>UID</th>
+                    <th style="text-align:right;">Actions</th>
                   </tr>
                 </thead>
                 <tbody id="adminUsersTableBody"></tbody>
               </table>
             </div>
+          </div>
+        </section>
+
+        <!-- ═══ TAB: ADMIN PROFILE ════════════════════════ -->
+        <section id="panel-profile" class="adm-panel" style="display:none;">
+          <div class="adm-card" style="margin-bottom:1.5rem;">
+            <div class="adm-card-head">
+              <div>
+                <h3>Admin Profile</h3>
+                <p>Manage your administrator display name, phone number, and profile image. The verified admin role claim cannot be edited here.</p>
+              </div>
+              <span class="badge badge-emerald" style="font-size:0.75rem;padding:0.35rem 0.75rem;">🛡️ Verified Admin (Read-Only Role)</span>
+            </div>
+            <div id="adminProfileMsg" class="auth-alert" style="display:none;"></div>
+            <form id="adminProfileForm" class="profile-edit-form" style="display:grid;">
+              <div class="auth-field" style="grid-column:1 / -1;">
+                <label>Profile Image</label>
+                <div style="display:flex;gap:1rem;align-items:center;flex-wrap:wrap;">
+                  <img id="adminAvatarPreview" src="images/logo.png" alt="Admin Profile" style="width:76px;height:76px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);background:var(--cream);">
+                  <div style="flex:1;min-width:200px;display:flex;flex-direction:column;gap:0.4rem;">
+                    <input type="file" id="adminAvatarFile" accept="image/jpeg,image/png,image/webp,image/gif" onchange="previewAdminAvatarFile(this)">
+                    <input type="text" id="adminPhotoUrl" placeholder="https://... or images/logo.png" oninput="document.getElementById('adminAvatarPreview').src=this.value||'images/logo.png'">
+                  </div>
+                </div>
+              </div>
+              <div class="auth-field"><label for="adminProfName">Admin Name *</label><input type="text" id="adminProfName" required></div>
+              <div class="auth-field"><label for="adminProfPhone">Phone Number</label><input type="tel" id="adminProfPhone" placeholder="+91 78018 75673"></div>
+              <div class="auth-field"><label for="adminProfEmail">Registered Admin Email (Read-Only)</label><input type="email" id="adminProfEmail" readonly disabled style="opacity:0.75;background:var(--cream);"></div>
+              <div class="auth-field"><label>Role Authorization (Server-Side)</label><input type="text" value="admin: true (Firebase Custom Claim)" readonly disabled style="opacity:0.75;background:var(--cream);"></div>
+              <div style="grid-column:1 / -1;display:flex;justify-content:flex-end;">
+                <button type="submit" class="btn btn-primary" id="saveAdminProfileBtn">💾 Save Profile</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="adm-card">
+            <div class="adm-card-head">
+              <div>
+                <h3>Change Password</h3>
+                <p>Re-authenticate with your current password to set a new password securely via Firebase Authentication.</p>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" onclick="sendAdminPasswordResetFromProfile()">📧 Send Reset Email</button>
+            </div>
+            <div id="adminPasswordMsg" class="auth-alert" style="display:none;"></div>
+            <form id="adminPasswordForm" class="profile-edit-form" style="display:grid;">
+              <div class="auth-field"><label for="admCurrPw">Current Password *</label><input type="password" id="admCurrPw" autocomplete="current-password" required></div>
+              <div class="auth-field"><label for="admNewPw">New Password (min 6 chars) *</label><input type="password" id="admNewPw" autocomplete="new-password" minlength="6" required></div>
+              <div class="auth-field"><label for="admConfirmPw">Confirm New Password *</label><input type="password" id="admConfirmPw" autocomplete="new-password" minlength="6" required></div>
+              <div style="grid-column:1 / -1;display:flex;justify-content:flex-end;">
+                <button type="submit" class="btn btn-primary" id="saveAdminPasswordBtn">🔒 Update Password</button>
+              </div>
+            </form>
           </div>
         </section>
 
@@ -498,7 +655,16 @@
           <div><label for="catIcon">Icon (Emoji)</label><input type="text" id="catIcon" value="🌿"></div>
           <div><label for="catOrder">Display Order</label><input type="number" id="catOrder" value="13" min="1"></div>
         </div>
-        <div class="auth-field"><label for="catImg">Category Image Path/URL</label><input type="text" id="catImg" placeholder="images/mehndi-placeholder.svg"></div>
+        <div class="auth-field">
+          <label for="catImg">Category Image (Upload or Path/URL)</label>
+          <div style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;">
+            <img id="catImgPreview" src="images/mehndi-placeholder.svg" alt="Category preview" style="width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--border);background:var(--cream);">
+            <div style="flex:1;min-width:180px;display:flex;flex-direction:column;gap:0.35rem;">
+              <input type="file" id="catImgFile" accept="image/jpeg,image/png,image/webp,image/gif" onchange="previewCategoryImageFile(this)">
+              <input type="text" id="catImg" placeholder="images/mehndi-placeholder.svg" oninput="document.getElementById('catImgPreview').src=this.value||'images/mehndi-placeholder.svg'">
+            </div>
+          </div>
+        </div>
         <div class="auth-field"><label for="catDesc">Description</label><textarea id="catDesc" rows="2" class="adm-textarea" placeholder="Category description..."></textarea></div>
       </div>
       <div class="adm-modal-actions">
@@ -522,6 +688,75 @@
       <div class="adm-modal-actions">
         <button type="button" class="btn btn-outline btn-sm" onclick="closeSubcategoryModal()">Cancel</button>
         <button type="button" class="btn btn-primary btn-sm" onclick="saveSubcategoryFromAdmin()">💾 Save Subcategory</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ MODAL: ADD / EDIT SOAP PRODUCT ══════════════════ -->
+  <div id="soapEditorModal" class="adm-modal-overlay" style="display:none;">
+    <div class="adm-modal">
+      <button type="button" class="adm-modal-close" onclick="closeSoapEditorModal()">✕</button>
+      <h3 id="soapModalTitle">➕ Add New Soap Product</h3>
+      <input type="hidden" id="editSoapSku">
+      <div class="adm-form-grid">
+        <div class="auth-field" style="grid-column:1 / -1;"><label for="soapName">Soap Name *</label><input type="text" id="soapName" placeholder="e.g. Saffron Soap" required></div>
+        <div class="auth-field"><label for="soapPrice">Price (₹) *</label><input type="number" id="soapPrice" min="0" step="1" required></div>
+        <div class="auth-field"><label for="soapOrigPrice">Original Price (₹, optional)</label><input type="number" id="soapOrigPrice" min="0" step="1"></div>
+        <div class="auth-field">
+          <label for="soapUnit">Unit</label>
+          <select id="soapUnit" class="adm-select">
+            <option value="bar">bar</option>
+            <option value="pouch">pouch</option>
+          </select>
+        </div>
+        <div class="auth-field"><label for="soapBadge">Badge (optional)</label><input type="text" id="soapBadge" placeholder="e.g. ⭐ Best Seller"></div>
+        <div class="auth-field">
+          <label for="soapStock">Stock Status</label>
+          <select id="soapStock" class="adm-select">
+            <option value="in-stock">In Stock</option>
+            <option value="low-stock">Low Stock</option>
+            <option value="out-of-stock">Out of Stock</option>
+          </select>
+        </div>
+        <div class="auth-field"><label for="soapStockCount">Stock Quantity</label><input type="number" id="soapStockCount" value="50" min="0"></div>
+        <div class="auth-field" style="grid-column:1 / -1;">
+          <label for="soapImg">Soap Image (Upload or Path/URL)</label>
+          <div style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;">
+            <img id="soapImgPreview" src="images/soap-placeholder.svg" alt="Soap preview" style="width:68px;height:68px;object-fit:cover;border-radius:10px;border:1.5px solid var(--border);background:var(--cream);">
+            <div style="flex:1;min-width:200px;display:flex;flex-direction:column;gap:0.4rem;">
+              <input type="file" id="soapImgFile" accept="image/jpeg,image/png,image/webp,image/gif" onchange="previewSoapImageFile(this)">
+              <input type="text" id="soapImg" placeholder="images/saffron soap.png or https://..." oninput="document.getElementById('soapImgPreview').src=this.value||'images/soap-placeholder.svg'">
+            </div>
+          </div>
+        </div>
+        <div class="auth-field" style="grid-column:1 / -1;"><label for="soapDesc">Description</label><textarea id="soapDesc" rows="2" class="adm-textarea"></textarea></div>
+      </div>
+      <div class="adm-modal-actions">
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeSoapEditorModal()">Cancel</button>
+        <button type="button" class="btn btn-primary btn-sm" id="saveSoapModalBtn" onclick="saveSoapFromAdmin()">💾 Save Soap</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ MODAL: SECURE CUSTOMER DELETION GUIDE ═══════════ -->
+  <div id="deleteCustomerModal" class="adm-modal-overlay" style="display:none;">
+    <div class="adm-modal" style="max-width:540px;">
+      <button type="button" class="adm-modal-close" onclick="document.getElementById('deleteCustomerModal').style.display='none'">✕</button>
+      <h3>🔒 Secure Customer Account Deletion</h3>
+      <p style="font-size:0.86rem;color:var(--text-mid);margin:0.5rem 0 0.85rem;">
+        For security, Firebase Authentication accounts can <strong>only</strong> be deleted from a trusted server/local environment using the Firebase Admin SDK (service account credentials are never exposed in frontend code). Existing orders and business records are preserved untouched.
+      </p>
+      <div class="auth-field">
+        <label>Customer</label>
+        <input type="text" id="delCustLabel" readonly style="background:var(--cream);">
+      </div>
+      <div class="auth-field" style="margin-top:0.65rem;">
+        <label>Run this trusted local command to delete the Auth account &amp; profile:</label>
+        <input type="text" id="delCustCmd" readonly style="font-family:monospace;font-size:0.8rem;background:var(--cream);">
+      </div>
+      <div class="adm-modal-actions">
+        <button type="button" class="btn btn-outline btn-sm" onclick="copyDeleteCustomerCmd()">📋 Copy Command</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('deleteCustomerModal').style.display='none'">Close</button>
       </div>
     </div>
   </div>
@@ -580,16 +815,22 @@
     let cachedOrders = [];
     let cachedUsers = [];
     let pendingImageFile = null;
+    let pendingCatImageFile = null;
+    let pendingSoapImageFile = null;
+    let pendingAdminAvatarFile = null;
 
     const TAB_TITLES = {
       dashboard: 'Dashboard Overview',
       products: 'Manage Mehndi Products',
+      soaps: 'Manage Soap Products',
+      'all-products': 'Manage All Products',
       categories: 'Manage Categories',
       subcategories: 'Manage Subcategories',
       images: 'Manage Product Images',
       orders: 'Manage Orders',
-      users: 'Manage Users',
+      users: 'Manage Customers',
       blogs: 'Blog Posts Manager',
+      profile: 'Admin Profile',
       settings: 'Website Information'
     };
 
@@ -620,24 +861,30 @@
       toggleAdminSidebar(false);
 
       if (tab === 'products') renderProductsTable();
+      if (tab === 'soaps') renderSoapsTable();
+      if (tab === 'all-products') renderAllProductsTable();
       if (tab === 'categories') renderCategoriesTable();
       if (tab === 'subcategories') renderSubcategoriesTable();
       if (tab === 'images') renderImagesGrid();
       if (tab === 'orders') renderOrdersView();
       if (tab === 'users') renderAdminUsersTable();
       if (tab === 'blogs') renderAdminBlogsTable();
+      if (tab === 'profile') loadAdminProfileIntoForm();
       if (tab === 'settings') loadWebsiteSettingsIntoForm();
     }
 
     function refreshAllFiltersAndKPIs() {
       if (!window.MehndiDB) return;
       const cats = window.MehndiDB.getCategories();
+      const subs = getAllManagedSubcategories();
       const vars = window.MehndiDB.getAllVariations(true);
       const soaps = window.MehndiDB.getSoaps ? window.MehndiDB.getSoaps() : [];
 
-      document.getElementById('kpiTotalProducts').textContent = vars.length + soaps.length;
-      document.getElementById('kpiSoapCount').textContent = soaps.length;
       document.getElementById('kpiTotalCategories').textContent = cats.length;
+      const subEl = document.getElementById('kpiTotalSubcategories');
+      if (subEl) subEl.textContent = subs.length;
+      document.getElementById('kpiTotalProducts').textContent = vars.length;
+      document.getElementById('kpiSoapCount').textContent = soaps.length;
       document.getElementById('kpiTotalOrders').textContent = cachedOrders.length;
       document.getElementById('navOrdersCount').textContent = cachedOrders.length;
       document.getElementById('kpiTotalUsers').textContent = cachedUsers.length;
@@ -672,7 +919,7 @@
         const payload = window.MehndiDB.buildMigrationPayload();
         const res = await window.FirebaseDB.migrateCatalog(payload);
         box.className = 'auth-alert auth-alert-success';
-        box.textContent = `Synced ${res.categories} categories, ${res.subcategories} subcategories, and ${res.products} products to Cloud Firestore!`;
+        box.textContent = `Synced ${res.categories} categories, ${res.subcategories} subcategories, ${res.products} Mehndi products, and ${res.soaps || 0} Soap products to Cloud Firestore!`;
         box.style.display = 'block';
         showToast('✅ Catalog synced to Cloud Firestore!');
       } catch (err) {
@@ -1074,7 +1321,22 @@
       }).join('');
     }
 
+    function previewCategoryImageFile(input) {
+      const file = input.files && input.files[0];
+      pendingCatImageFile = null;
+      if (!file) return;
+      if (!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)) { showToast('⚠️ Select JPG, PNG, WebP, or GIF.'); input.value = ''; return; }
+      if (file.size > 5 * 1024 * 1024) { showToast('⚠️ Max image size is 5 MB.'); input.value = ''; return; }
+      pendingCatImageFile = file;
+      const r = new FileReader();
+      r.onload = e => { document.getElementById('catImgPreview').src = e.target.result; };
+      r.readAsDataURL(file);
+    }
+
     function openCategoryModal(catId = null) {
+      pendingCatImageFile = null;
+      const fEl = document.getElementById('catImgFile');
+      if (fEl) fEl.value = '';
       if (catId) {
         const c = window.MehndiDB.getCategory(catId);
         if (!c) return;
@@ -1084,6 +1346,7 @@
         document.getElementById('catIcon').value = c.icon || '🌿';
         document.getElementById('catOrder').value = c.order || 1;
         document.getElementById('catImg').value = c.image || '';
+        document.getElementById('catImgPreview').src = c.image || 'images/mehndi-placeholder.svg';
         document.getElementById('catDesc').value = c.description || '';
       } else {
         document.getElementById('catModalTitle').textContent = '➕ Add New Category';
@@ -1092,6 +1355,7 @@
         document.getElementById('catIcon').value = '🌿';
         document.getElementById('catOrder').value = window.MehndiDB.getCategories().length + 1;
         document.getElementById('catImg').value = 'images/mehndi-placeholder.svg';
+        document.getElementById('catImgPreview').src = 'images/mehndi-placeholder.svg';
         document.getElementById('catDesc').value = '';
       }
       document.getElementById('categoryEditorModal').style.display = 'flex';
@@ -1108,22 +1372,28 @@
       if (!name) { showToast('⚠️ Category name is required.'); return; }
       const id = existingId || slugify(name);
       const existing = existingId ? window.MehndiDB.getCategory(existingId) : null;
-      const payload = {
-        ...(existing || {}),
-        id,
-        name,
-        icon: document.getElementById('catIcon').value.trim() || '🌿',
-        order: Number(document.getElementById('catOrder').value) || 99,
-        image: document.getElementById('catImg').value.trim() || 'images/mehndi-placeholder.svg',
-        imgs: undefined,
-        images: [document.getElementById('catImg').value.trim() || 'images/mehndi-placeholder.svg'],
-        description: document.getElementById('catDesc').value.trim(),
-        hasSubcategory: existing ? existing.hasSubcategory : true,
-        hasSize: existing ? existing.hasSize : true
-      };
-      delete payload.imgs;
-
       try {
+        let imgUrl = document.getElementById('catImg').value.trim() || 'images/mehndi-placeholder.svg';
+        if (pendingCatImageFile) {
+          if (window.FirebaseDB?.hasStorage && window.FirebaseDB.hasStorage()) {
+            const uploaded = await window.FirebaseDB.uploadProductImage(pendingCatImageFile, 'cat-' + id);
+            imgUrl = uploaded.url;
+          } else {
+            throw new Error('Firebase Storage is not enabled. Enter an image path/URL instead.');
+          }
+        }
+        const payload = {
+          ...(existing || {}),
+          id,
+          name,
+          icon: document.getElementById('catIcon').value.trim() || '🌿',
+          order: Number(document.getElementById('catOrder').value) || 99,
+          image: imgUrl,
+          images: [imgUrl],
+          description: document.getElementById('catDesc').value.trim(),
+          hasSubcategory: existing ? existing.hasSubcategory : true,
+          hasSize: existing ? existing.hasSize : true
+        };
         if (isVerifiedAdmin && window.FirebaseDB?.isConfigured()) {
           await window.FirebaseDB.saveCategory(payload);
         }
@@ -1336,6 +1606,286 @@
       await saveImageUrlForProduct(sku);
     }
 
+    // ── Soap Products Management ───────────────────────────────
+    function renderSoapsTable() {
+      const tbody = document.getElementById('soapsTableBody');
+      if (!tbody || !window.MehndiDB) return;
+      const q = (document.getElementById('soapSearchAdminInput')?.value || '').toLowerCase().trim();
+      const st = document.getElementById('soapStockAdminFilter')?.value || 'all';
+      let list = window.MehndiDB.getSoaps ? window.MehndiDB.getSoaps() : [];
+      if (st !== 'all') list = list.filter(s => s.stock === st);
+      if (q) list = list.filter(s => (s.name || '').toLowerCase().includes(q) || (s.sku || '').toLowerCase().includes(q));
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text-light);">No soap products found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(s => `
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:0.65rem;">
+              <img src="${esc(s.img || 'images/soap-placeholder.svg')}" alt="${esc(s.name)}" style="width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid var(--border);flex-shrink:0;" onerror="this.onerror=null;this.src='images/soap-placeholder.svg';">
+              <div>
+                <div style="font-weight:700;color:var(--maroon-dark);font-size:0.86rem;">${esc(s.name)}</div>
+                <div style="font-family:monospace;font-size:0.7rem;color:var(--text-light);">${esc(s.sku)}</div>
+              </div>
+            </div>
+          </td>
+          <td><strong>₹${Number(s.price || 0).toLocaleString()}</strong></td>
+          <td>${esc(s.unit || 'bar')}</td>
+          <td><span class="sku-badge">${esc(s.stock || 'in-stock')}</span></td>
+          <td>${esc(s.badge || '—')}</td>
+          <td style="text-align:right;white-space:nowrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="openSoapEditorModal('${esc(s.sku)}')">✏️ Edit</button>
+            <button type="button" class="btn btn-outline btn-sm" style="color:#b91c1c;border-color:#fca5a5;" onclick="deleteSoapFromAdmin('${esc(s.sku)}')">🗑️</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function previewSoapImageFile(input) {
+      const file = input.files && input.files[0];
+      pendingSoapImageFile = null;
+      if (!file) return;
+      if (!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)) { showToast('⚠️ Select JPG, PNG, WebP, or GIF.'); input.value = ''; return; }
+      if (file.size > 5 * 1024 * 1024) { showToast('⚠️ Max image size is 5 MB.'); input.value = ''; return; }
+      pendingSoapImageFile = file;
+      const r = new FileReader();
+      r.onload = e => { document.getElementById('soapImgPreview').src = e.target.result; };
+      r.readAsDataURL(file);
+    }
+
+    function openSoapEditorModal(sku = null) {
+      pendingSoapImageFile = null;
+      const fEl = document.getElementById('soapImgFile');
+      if (fEl) fEl.value = '';
+      const s = sku ? window.MehndiDB.getSoap(sku) : null;
+      document.getElementById('soapModalTitle').textContent = s ? '✏️ Edit Soap Product' : '➕ Add New Soap Product';
+      document.getElementById('editSoapSku').value = s?.sku || '';
+      document.getElementById('soapName').value = s?.name || '';
+      document.getElementById('soapPrice').value = s ? s.price : '';
+      document.getElementById('soapOrigPrice').value = s?.original || '';
+      document.getElementById('soapUnit').value = s?.unit || 'bar';
+      document.getElementById('soapBadge').value = s?.badge || '';
+      document.getElementById('soapStock').value = s?.stock || 'in-stock';
+      document.getElementById('soapStockCount').value = s?.stockCount !== undefined ? s.stockCount : 50;
+      document.getElementById('soapImg').value = s?.img || '';
+      document.getElementById('soapImgPreview').src = s?.img || 'images/soap-placeholder.svg';
+      document.getElementById('soapDesc').value = s?.description || '';
+      document.getElementById('soapEditorModal').style.display = 'flex';
+    }
+    function closeSoapEditorModal() { document.getElementById('soapEditorModal').style.display = 'none'; }
+
+    async function saveSoapFromAdmin() {
+      if (!isVerifiedAdmin) { showToast('❌ Admin authorization required.'); return; }
+      const existingSku = document.getElementById('editSoapSku').value.trim();
+      const name = document.getElementById('soapName').value.trim();
+      const rawPrice = document.getElementById('soapPrice').value;
+      if (!name) { showToast('⚠️ Soap name is required.'); return; }
+      if (rawPrice === '' || isNaN(Number(rawPrice)) || Number(rawPrice) < 0) { showToast('⚠️ Enter a valid soap price.'); return; }
+      const btn = document.getElementById('saveSoapModalBtn');
+      btn.disabled = true; btn.textContent = 'Saving...';
+      try {
+        const sku = existingSku || ('soap-' + slugify(name).slice(0, 24) + '-' + Date.now().toString(36).slice(-3));
+        let imgUrl = document.getElementById('soapImg').value.trim() || 'images/soap-placeholder.svg';
+        if (pendingSoapImageFile) {
+          if (window.FirebaseDB?.hasStorage && window.FirebaseDB.hasStorage()) {
+            const uploaded = await window.FirebaseDB.uploadProductImage(pendingSoapImageFile, sku);
+            imgUrl = uploaded.url;
+          } else {
+            throw new Error('Firebase Storage is not enabled. Enter an image path/URL instead.');
+          }
+        }
+        const existing = existingSku ? window.MehndiDB.getSoap(existingSku) : null;
+        const price = Number(rawPrice);
+        const origRaw = document.getElementById('soapOrigPrice').value;
+        const original = origRaw !== '' && !isNaN(Number(origRaw)) ? Number(origRaw) : null;
+        const variants = existing && Array.isArray(existing.variants) && existing.variants.length > 0
+          ? existing.variants.map((v, idx) => idx === 0 ? { ...v, price, original } : v)
+          : [{ name: 'Pack of 1', price, original }];
+        const payload = {
+          ...(existing || {}),
+          sku, id: existing?.id || sku, name,
+          categoryId: 'soap', categoryName: 'Handmade Soap',
+          price, original, variants,
+          unit: document.getElementById('soapUnit').value || 'bar',
+          badge: document.getElementById('soapBadge').value.trim() || null,
+          naturalBadge: existing?.naturalBadge || '🌿 Natural',
+          stock: document.getElementById('soapStock').value,
+          stockCount: Number(document.getElementById('soapStockCount').value) || 0,
+          img: imgUrl, imgs: [imgUrl],
+          description: document.getElementById('soapDesc').value.trim(),
+          benefits: existing?.benefits || []
+        };
+        if (window.FirebaseDB?.isConfigured()) {
+          await window.FirebaseDB.saveSoap(payload);
+        }
+        if (existingSku) window.MehndiDB.updateSoapDetails(existingSku, payload);
+        else window.MehndiDB.addSoap(payload);
+        closeSoapEditorModal();
+        renderSoapsTable();
+        if (activeTab === 'all-products') renderAllProductsTable();
+        refreshAllFiltersAndKPIs();
+        showToast(`✅ Soap "${name}" saved!`);
+      } catch (err) {
+        showToast('❌ ' + err.message);
+      } finally {
+        btn.disabled = false; btn.textContent = '💾 Save Soap';
+      }
+    }
+
+    async function deleteSoapFromAdmin(sku) {
+      if (!isVerifiedAdmin) { showToast('❌ Admin authorization required.'); return; }
+      const s = window.MehndiDB.getSoap(sku);
+      if (!confirm(`Delete soap "${s?.name || sku}"? This cannot be undone.`)) return;
+      try {
+        if (window.FirebaseDB?.isConfigured()) await window.FirebaseDB.deleteSoap(sku);
+        window.MehndiDB.deleteSoap(sku);
+        renderSoapsTable();
+        if (activeTab === 'all-products') renderAllProductsTable();
+        refreshAllFiltersAndKPIs();
+        showToast('🗑️ Soap deleted.');
+      } catch (err) {
+        showToast('❌ ' + err.message);
+      }
+    }
+
+    // ── Manage All Products (Mehndi + Soaps) ───────────────────
+    function renderAllProductsTable() {
+      const tbody = document.getElementById('allProductsTableBody');
+      if (!tbody || !window.MehndiDB) return;
+      const q = (document.getElementById('allProdSearchInput')?.value || '').toLowerCase().trim();
+      const typeF = document.getElementById('allProdTypeFilter')?.value || 'all';
+      const stockF = document.getElementById('allProdStockFilter')?.value || 'all';
+      let list = [];
+      if (typeF !== 'soap') list.push(...window.MehndiDB.getAllVariations(true).map(p => ({ ...p, _isSoap: false })));
+      if (typeF !== 'mehndi') list.push(...window.MehndiDB.getSoaps().map(s => ({ ...s, _isSoap: true, categoryName: 'Handmade Soap' })));
+      if (stockF !== 'all') list = list.filter(p => (p.stock || 'in-stock') === stockF);
+      if (q) list = list.filter(p => (p.name || '').toLowerCase().includes(q) || (p.sku || '').toLowerCase().includes(q) || (p.categoryName || '').toLowerCase().includes(q));
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--text-light);">No products found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(p => `
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:0.65rem;">
+              <img src="${esc(p.img || (p._isSoap ? 'images/soap-placeholder.svg' : 'images/mehndi-placeholder.svg'))}" alt="${esc(p.name)}" style="width:42px;height:42px;object-fit:cover;border-radius:8px;border:1px solid var(--border);flex-shrink:0;">
+              <div><div style="font-weight:700;color:var(--maroon-dark);font-size:0.86rem;">${esc(p.name)}</div><div style="font-family:monospace;font-size:0.7rem;color:var(--text-light);">${esc(p.sku)}</div></div>
+            </div>
+          </td>
+          <td><span class="sku-badge">${p._isSoap ? '🧼 Soap' : '🌿 ' + esc(p.categoryName || 'Mehndi')}</span></td>
+          <td><strong>${esc(p.priceDisplay || ('₹' + Number(p.price || 0).toLocaleString()))}</strong></td>
+          <td><span class="sku-badge">${esc(p.stock || 'in-stock')}</span></td>
+          <td style="text-align:right;white-space:nowrap;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="${p._isSoap ? `openSoapEditorModal('${esc(p.sku)}')` : `openProductEditorModal('${esc(p.sku)}')`}">✏️ Edit</button>
+            <button type="button" class="btn btn-outline btn-sm" style="color:#b91c1c;border-color:#fca5a5;" onclick="${p._isSoap ? `deleteSoapFromAdmin('${esc(p.sku)}')` : `deleteProductFromAdmin('${esc(p.sku)}')`}">🗑️</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // ── Admin Profile & Password ───────────────────────────────
+    async function loadAdminProfileIntoForm() {
+      const user = window.KhushiAuth?.getCurrentUser?.();
+      if (!user) return;
+      const profile = window.KhushiAuth?.getUserProfile?.() || {};
+      document.getElementById('adminProfName').value = profile.fullName || user.displayName || '';
+      document.getElementById('adminProfPhone').value = profile.phone || '';
+      document.getElementById('adminProfEmail').value = user.email || '';
+      const photo = profile.photoURL || user.photoURL || 'images/logo.png';
+      document.getElementById('adminPhotoUrl').value = photo;
+      document.getElementById('adminAvatarPreview').src = photo;
+    }
+
+    function previewAdminAvatarFile(input) {
+      const file = input.files && input.files[0];
+      pendingAdminAvatarFile = null;
+      if (!file) return;
+      if (!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)) { showToast('⚠️ Select JPG, PNG, WebP, or GIF.'); input.value = ''; return; }
+      if (file.size > 5 * 1024 * 1024) { showToast('⚠️ Max image size is 5 MB.'); input.value = ''; return; }
+      pendingAdminAvatarFile = file;
+      const r = new FileReader();
+      r.onload = e => { document.getElementById('adminAvatarPreview').src = e.target.result; };
+      r.readAsDataURL(file);
+    }
+
+    document.getElementById('adminProfileForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!isVerifiedAdmin) { showToast('❌ Admin authorization required.'); return; }
+      const msg = document.getElementById('adminProfileMsg');
+      const btn = document.getElementById('saveAdminProfileBtn');
+      const fullName = document.getElementById('adminProfName').value.trim();
+      const phone = document.getElementById('adminProfPhone').value.trim();
+      let photoURL = document.getElementById('adminPhotoUrl').value.trim();
+      if (fullName.length < 2) { msg.className = 'auth-alert auth-alert-error'; msg.textContent = 'Admin name must be at least 2 characters.'; msg.style.display = 'block'; return; }
+      btn.disabled = true; btn.textContent = 'Saving...';
+      try {
+        if (pendingAdminAvatarFile) {
+          const uploaded = await window.FirebaseDB.uploadAdminAvatar(pendingAdminAvatarFile);
+          photoURL = uploaded.url;
+          pendingAdminAvatarFile = null;
+        }
+        await window.FirebaseDB.updateAdminProfile({ fullName, phone, photoURL });
+        document.getElementById('adminPhotoUrl').value = photoURL;
+        msg.className = 'auth-alert auth-alert-success';
+        msg.textContent = 'Admin profile updated securely!';
+        msg.style.display = 'block';
+      } catch (err) {
+        msg.className = 'auth-alert auth-alert-error';
+        msg.textContent = err?.message || 'Could not update profile.';
+        msg.style.display = 'block';
+      } finally {
+        btn.disabled = false; btn.textContent = '💾 Save Profile';
+      }
+    });
+
+    document.getElementById('adminPasswordForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!isVerifiedAdmin) { showToast('❌ Admin authorization required.'); return; }
+      const msg = document.getElementById('adminPasswordMsg');
+      const curr = document.getElementById('admCurrPw').value;
+      const next = document.getElementById('admNewPw').value;
+      const conf = document.getElementById('admConfirmPw').value;
+      if (next !== conf) { msg.className = 'auth-alert auth-alert-error'; msg.textContent = 'New password and confirmation do not match.'; msg.style.display = 'block'; return; }
+      try {
+        await window.FirebaseDB.changeAdminPassword(curr, next);
+        document.getElementById('adminPasswordForm').reset();
+        msg.className = 'auth-alert auth-alert-success';
+        msg.textContent = 'Password updated securely via Firebase Authentication!';
+        msg.style.display = 'block';
+      } catch (err) {
+        msg.className = 'auth-alert auth-alert-error';
+        msg.textContent = err?.message || 'Could not update password.';
+        msg.style.display = 'block';
+      }
+    });
+
+    async function sendAdminPasswordResetFromProfile() {
+      const email = window.KhushiAuth?.getCurrentUser?.()?.email;
+      if (!email) return;
+      try {
+        await window.KhushiAuth.sendPasswordReset(email);
+        showToast('✅ Password reset link sent to ' + email);
+      } catch (err) {
+        showToast('❌ ' + err.message);
+      }
+    }
+
+    // ── Secure Customer Deletion Guide Modal ───────────────────
+    function openDeleteCustomerGuide(uid, email, name) {
+      if (!isVerifiedAdmin) { showToast('❌ Admin authorization required.'); return; }
+      if (!confirm(`Prepare secure server-side deletion for "${name || email}"? Orders and business records will be preserved.`)) return;
+      document.getElementById('delCustLabel').value = `${name || 'Customer'} <${email || uid}>`;
+      document.getElementById('delCustCmd').value = `node scripts/delete-user.js ${email || uid} --delete-profile`;
+      document.getElementById('deleteCustomerModal').style.display = 'flex';
+    }
+    function copyDeleteCustomerCmd() {
+      const el = document.getElementById('delCustCmd');
+      if (!el) return;
+      navigator.clipboard?.writeText(el.value);
+      showToast('📋 Command copied!');
+    }
+
     // ── Orders, Users, Blogs, Website Info ─────────────────────
     function renderOrdersView() {
       const container = document.getElementById('ordersContainer');
@@ -1394,7 +1944,7 @@
       let list = [...cachedUsers];
       if (q) list = list.filter(u => (u.fullName || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q) || (u.phone || '').toLowerCase().includes(q));
       if (list.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--text-light);">No registered users found.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--text-light);">No registered customers found.</td></tr>';
         return;
       }
       tbody.innerHTML = list.map(u => `
@@ -1404,6 +1954,9 @@
           <td>${esc(u.phone || '—')}</td>
           <td>${esc(u.createdAt ? new Date(u.createdAt).toLocaleDateString('en-IN') : '—')}</td>
           <td><span class="sku-badge">${esc((u.uid || '').slice(0, 12))}...</span></td>
+          <td style="text-align:right;white-space:nowrap;">
+            <button type="button" class="btn btn-outline btn-sm" style="color:#b91c1c;border-color:#fca5a5;" onclick="openDeleteCustomerGuide('${esc(u.uid || '')}', '${esc(u.email || '')}', '${esc(u.fullName || '')}')">🗑️ Delete</button>
+          </td>
         </tr>
       `).join('');
     }
@@ -1559,9 +2112,16 @@
     window.addEventListener('mehndi_db_updated', () => {
       refreshAllFiltersAndKPIs();
       if (activeTab === 'products') renderProductsTable();
+      if (activeTab === 'all-products') renderAllProductsTable();
       if (activeTab === 'categories') renderCategoriesTable();
       if (activeTab === 'subcategories') renderSubcategoriesTable();
       if (activeTab === 'images') renderImagesGrid();
+    });
+
+    window.addEventListener('mehndi_soaps_updated', () => {
+      refreshAllFiltersAndKPIs();
+      if (activeTab === 'soaps') renderSoapsTable();
+      if (activeTab === 'all-products') renderAllProductsTable();
     });
 
     window.KhushiAuth.ready().then(({ configured, user, hasAdminClaim, emailVerified, isAdmin }) => {
