@@ -3362,16 +3362,37 @@ img[data-src] {
 
 .mega-menu-icon {
   font-size: 1.15rem;
-  width: 28px;
-  height: 28px;
+  width: 34px;
+  height: 34px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--white);
-  border-radius: 6px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-  border: 1px solid rgba(201, 151, 58, 0.12);
+  background: transparent;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 151, 58, 0.35);
   flex-shrink: 0;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.mega-menu-icon .kms-cat-icon {
+  width: 17px;
+  height: 17px;
+  color: var(--maroon);
+}
+
+.mega-menu-item:hover .mega-menu-icon {
+  background: rgba(201, 151, 58, 0.12);
+  border-color: var(--gold);
+}
+
+.mega-menu-item:hover .mega-menu-icon .kms-cat-icon {
+  color: var(--gold-dark);
+}
+
+.mega-menu-title .kms-cat-icon {
+  width: 17px;
+  height: 17px;
+  color: var(--gold-dark);
 }
 
 .mega-menu-text {
