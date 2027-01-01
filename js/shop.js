@@ -291,6 +291,32 @@ function productCardHTML(p, delay = 0) {
   `;
 }
 
+// ── Luxury Transparent Line-Art Category Icons (SVG) ─────────
+// Replaces emoji stickers with crisp, transparent, brand-matched
+// minimal SVG line icons (burgundy / antique gold via currentColor).
+const CATEGORY_ICON_PATHS = {
+  'all': '<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',
+  'mehndi-powder': '<path d="M4.5 13h15a7.5 7.5 0 0 1-15 0Z"/><path d="M7.5 13c1.2-2.6 2.8-3.8 4.5-3.8s3.3 1.2 4.5 3.8"/><path d="M12 5.2v1.2M8.4 6.6l.8.9M15.6 6.6l-.8.9"/><path d="M8.5 20h7"/>',
+  'mehndi-oil': '<path d="M10 3.5h4M10.8 3.5v2.8l-3.3 3.2A3 3 0 0 0 6.6 11.6v6.2A2.7 2.7 0 0 0 9.3 20.5h5.4a2.7 2.7 0 0 0 2.7-2.7v-6.2a3 3 0 0 0-.9-2.1l-3.3-3.2V3.5"/><path d="M6.8 14.5h10.4"/><path d="M12 16.5c-.6.8-1 1.3-1 1.8a1 1 0 0 0 2 0c0-.5-.4-1-1-1.8Z"/>',
+  'after-care-product': '<path d="M12 19.5c-2.6-1.2-4.6-3.7-4.6-7.2 0-3.2 2.2-6 4.6-7.8 2.4 1.8 4.6 4.6 4.6 7.8 0 3.5-2 6-4.6 7.2Z"/><path d="M7.6 16.5c-2.6-.7-4.2-2.7-4.2-5.6 2.4.2 4.1 1.5 4.8 3.3"/><path d="M16.4 16.5c2.6-.7 4.2-2.7 4.2-5.6-2.4.2-4.1 1.5-4.8 3.3"/><path d="M12 19.5V12"/>',
+  'mehndi-cone': '<path d="M19.8 4.2 9.5 19.6a.8.8 0 0 1-1.3.1L4.3 15.8a.8.8 0 0 1 .1-1.3L19.8 4.2Z"/><path d="M7.2 12.6l4.2 4.2"/><path d="M11.6 10.6c1.1-.4 2 .5 1.7 1.6-.2.7-.8 1-1.4 1.2"/>',
+  'pre-rolled-cone': '<path d="M14.2 3.8 8.3 20l-4-2.1L14.2 3.8Z"/><path d="M10.1 9.5c1.5.5 2.7 1.2 3.5 2.1"/><path d="M15.8 5.8 20 17.5l-4.2 1.8"/><path d="M15.5 5.8c1.1-.2 2.4.4 2.8 1.5"/>',
+  'mehndi-kit': '<rect x="3.5" y="10" width="17" height="10" rx="1.8"/><path d="M3.5 10h17V7.6a1.4 1.4 0 0 0-1.4-1.4H4.9a1.4 1.4 0 0 0-1.4 1.4V10Z"/><path d="M12 6.2V20"/><path d="M12 6.2c-1.8-2.6-4.7-2.2-4.2-.2.3 1 2.2 1 4.2.2Zm0 0c1.8-2.6 4.7-2.2 4.2-.2-.3 1-2.2 1-4.2.2Z"/>',
+  'mehndi-cushion': '<rect x="3" y="8.5" width="18" height="8" rx="4"/><path d="M6.2 12.5h11.6"/><path d="M5.5 16.5v1.8M18.5 16.5v1.8"/><path d="M9.5 8.5c.8-.9 1.6-1.3 2.5-1.3s1.7.4 2.5 1.3"/>',
+  'mehndi-practice-paper': '<path d="M6.5 3.5h8.2L18.5 7.3v13.2a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-16a1 1 0 0 1 1-1Z"/><path d="M14.5 3.5V7.5h4"/><path d="M9.5 17.2v-2.6M11.2 17.2v-4.2M12.9 17.2v-3.8M14.6 17.2v-2.8"/><path d="M9.5 16.5c-.6-1.3-.9-2.2-.9-2.6 0-.5.4-.8.9-.6"/><path d="M9.5 17.2c0 1.4 1.1 2.2 2.6 2.2s2.5-.8 2.5-2.2"/>',
+  'cone-rolling-pin': '<circle cx="17.2" cy="6.2" r="2.1"/><path d="M15.7 7.7 5.2 18.2"/><path d="M8.8 5.2a2.1 2.1 0 1 1-3 3 2.1 2.1 0 0 1 3-3Z" opacity="0.72"/><path d="M8.8 8.2 19.2 18.6" opacity="0.72"/>',
+  'portrait-product': '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="12" cy="10.2" r="2.3"/><path d="M7.6 16.8c.9-2.1 2.4-3.2 4.4-3.2s3.5 1.1 4.4 3.2"/><path d="M16.8 6.8h1"/>',
+  'cellotape-accessories': '<circle cx="9.8" cy="12" r="6"/><circle cx="9.8" cy="12" r="2.4"/><path d="M15.8 12h4.2l.8 4.2h-6.4"/><path d="M9.8 18h6.2"/>',
+  'sheet': '<path d="M7.5 4h10a1.5 1.5 0 0 1 1.5 1.5v10l-4.5 4.5h-7A1.5 1.5 0 0 1 6 18.5v-13A1.5 1.5 0 0 1 7.5 4Z"/><path d="M14.5 20v-3.5a1 1 0 0 1 1-1H19"/><path d="M9.5 8.5h5M9.5 12h3.5" opacity="0.75"/>'
+};
+
+function getCategoryIconSVG(catId, extraClass = '') {
+  const inner = CATEGORY_ICON_PATHS[catId] || CATEGORY_ICON_PATHS['all'];
+  const cls = extraClass ? `kms-cat-icon ${extraClass}` : 'kms-cat-icon';
+  return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+}
+window.getCategoryIconSVG = getCategoryIconSVG;
+
 // ── Interactive Product Selection Flow ────────────────────────
 function renderSelectionFlow() {
   const container = document.getElementById('productSelectionFlowBox');
@@ -301,8 +327,9 @@ function renderSelectionFlow() {
       <div class="selection-flow-card all-categories-intro" style="background:var(--white);border-radius:var(--radius-lg);padding:1.5rem 2rem;margin-bottom:2rem;box-shadow:var(--shadow-card);border:1.5px solid var(--border);">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;">
           <div>
-            <h3 style="font-family:var(--font-heading);color:var(--maroon-dark);margin-bottom:0.25rem;">
-              🌿 Mehndi Product Categories
+            <h3 style="font-family:var(--font-heading);color:var(--maroon-dark);margin-bottom:0.25rem;display:inline-flex;align-items:center;gap:0.55rem;">
+              <span class="kms-heading-icon-wrap">${getCategoryIconSVG('all', 'kms-cat-icon-lg')}</span>
+              <span>Mehndi Product Categories</span>
             </h3>
             <p style="font-size:0.875rem;color:var(--text-mid);">
               Select any category below to customize cone types, powder weights, oil sizes, and accessories.
@@ -313,12 +340,12 @@ function renderSelectionFlow() {
           </span>
         </div>
 
-        <!-- Category Quick Pills -->
-        <div class="category-quick-grid" style="display:grid;grid-template-columns:repeat(auto-fill, minmax(130px, 1fr));gap:0.6rem;margin-top:1.25rem;">
+        <!-- Category Quick Cards -->
+        <div class="category-quick-grid">
           ${CATEGORIES.map(cat => `
-            <div class="cat-quick-chip" onclick="setCategory('${cat.id}')" style="cursor:pointer;padding:0.6rem 0.5rem;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--cream);text-align:center;transition:var(--transition);">
-              <div style="font-size:1.3rem;">${cat.icon || '🌿'}</div>
-              <div style="font-size:0.75rem;font-weight:600;color:var(--maroon-dark);margin-top:0.25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${cat.name}</div>
+            <div class="cat-quick-chip" onclick="setCategory('${cat.id}')" role="button" tabindex="0">
+              <div class="cat-quick-chip-icon">${getCategoryIconSVG(cat.id)}</div>
+              <div class="cat-quick-chip-label">${cat.name}</div>
             </div>`).join('')}
         </div>
       </div>
@@ -335,11 +362,10 @@ function renderSelectionFlow() {
   if (vars.length === 0) {
     container.innerHTML = `
       <div class="selection-flow-card" style="background:var(--white);border-radius:var(--radius-lg);padding:2rem;margin-bottom:2rem;box-shadow:var(--shadow-card);border:1.5px solid var(--border);text-align:center;">
-        <div style="font-size:2.8rem;margin-bottom:0.75rem;">${category.icon || '🌿'}</div>
+        <div class="cat-empty-icon-wrap">${getCategoryIconSVG(category.id, 'kms-cat-icon-xl')}</div>
         <h3 style="font-family:var(--font-heading);color:var(--maroon-dark);margin-bottom:0.35rem;">${category.name}</h3>
         <p style="font-size:0.875rem;color:var(--text-mid);max-width:550px;margin:0 auto 1.25rem;">${category.description || ''}</p>
         <div style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.75rem 1.25rem;background:var(--cream);border-radius:var(--radius-md);border:1px solid var(--border);color:var(--text-mid);font-size:0.85rem;">
-          <span>📦</span>
           <span>No products currently listed under <strong>${category.name}</strong>. Add new products anytime via the <a href="admin.html" style="color:var(--gold);font-weight:700;">Admin Panel</a>.</span>
         </div>
       </div>
@@ -435,8 +461,9 @@ function renderSelectionFlow() {
               <div style="font-size:0.8rem;color:var(--gold-dark);font-weight:600;margin-bottom:0.25rem;">
                 ${breadcrumbItems.join(' › ')}
               </div>
-              <h2 style="font-family:var(--font-heading);color:var(--maroon-dark);margin:0;display:flex;align-items:center;gap:0.5rem;font-size:1.6rem;">
-                <span>${category.icon}</span> ${category.name}
+              <h2 style="font-family:var(--font-heading);color:var(--maroon-dark);margin:0;display:flex;align-items:center;gap:0.55rem;font-size:1.6rem;">
+                <span class="kms-heading-icon-wrap">${getCategoryIconSVG(category.id, 'kms-cat-icon-lg')}</span>
+                <span>${category.name}</span>
               </h2>
               <p style="font-size:0.85rem;color:var(--text-mid);margin-top:0.35rem;max-width:650px;">
                 ${category.description}
@@ -850,7 +877,7 @@ function buildSidebar() {
 
   let html = `
     <div class="sidebar-cat-item ${shopState.category === 'all' ? 'active' : ''}" onclick="setCategory('all')">
-      <span>🌿 All Products</span>
+      <span class="kms-cat-label">${getCategoryIconSVG('all')}<span>All Products</span></span>
       <span class="sidebar-cat-count">${PRODUCTS.length}</span>
     </div>
   `;
@@ -859,7 +886,7 @@ function buildSidebar() {
     const count = PRODUCTS.filter(p => p.categoryId === cat.id).length;
     return `
       <div class="sidebar-cat-item ${shopState.category === cat.id ? 'active' : ''}" onclick="setCategory('${cat.id}')">
-        <span>${cat.icon || '🌿'} ${cat.name}</span>
+        <span class="kms-cat-label">${getCategoryIconSVG(cat.id)}<span>${cat.name}</span></span>
         <span class="sidebar-cat-count">${count}</span>
       </div>`;
   }).join('');
@@ -871,14 +898,14 @@ function buildSidebar() {
   if (pillsBar) {
     let pillsHtml = `
       <button type="button" class="mobile-cat-pill ${shopState.category === 'all' ? 'active' : ''}" onclick="setCategory('all')">
-        🌿 All Products
+        <span class="kms-cat-label">${getCategoryIconSVG('all')}<span>All Products</span></span>
       </button>
     `;
     pillsHtml += CATEGORIES.map(cat => {
       const active = shopState.category === cat.id;
       return `
         <button type="button" class="mobile-cat-pill ${active ? 'active' : ''}" onclick="setCategory('${cat.id}')">
-          <span>${cat.icon || '🌿'}</span> ${cat.name}
+          <span class="kms-cat-label">${getCategoryIconSVG(cat.id)}<span>${cat.name}</span></span>
         </button>`;
     }).join('');
     pillsBar.innerHTML = pillsHtml;
