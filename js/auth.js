@@ -296,13 +296,11 @@
       // Skip admin page header if it has no standard nav buttons
       if (getCurrentPageName() === 'admin.html') return;
 
-      // Remove existing wrapper so re-renders stay idempotent
-      let existingWrap = navActions.querySelector('.profile-dropdown-wrap');
-      if (existingWrap) existingWrap.remove();
+      // Remove ALL existing wrappers so re-renders never duplicate icons
+      navActions.querySelectorAll('.profile-dropdown-wrap').forEach(el => el.remove());
 
-      // Find any existing plain account.html icon link inside .nav-actions
-      const existingAccountLink = navActions.querySelector('a[href="account.html"]');
-      if (existingAccountLink) existingAccountLink.remove();
+      // Remove ANY existing plain account/login icon links inside .nav-actions
+      navActions.querySelectorAll('a[href*="account.html"], a[href="/account"], a[href="account"], a[href*="login.html"]').forEach(el => el.remove());
 
       const wrap = document.createElement('div');
       wrap.className = 'profile-dropdown-wrap';

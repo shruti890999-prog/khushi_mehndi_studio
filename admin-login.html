@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Login | Khushi Mehndi Studio</title>
-  <meta name="description" content="Authorized Admin Login portal for Khushi Mehndi Studio. Secured with Firebase Authentication, Email Verification, and custom role claims.">
+  <title>Login &amp; Register | Khushi Mehndi Studio</title>
+  <meta name="description" content="Sign in or create your Khushi Mehndi Studio account to browse products, manage your private profile, and view your personal order history.">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="style.css">
   <link rel="icon" type="image/png" href="images/logo.png">
@@ -21,108 +21,198 @@
           <div class="auth-logo-circle">
             <img src="images/logo.png" alt="Khushi Mehndi Studio Logo">
           </div>
-          <div class="auth-brand-label">Restricted Studio Portal</div>
-          <h1 class="auth-brand-title">Admin <em>Control</em> Center</h1>
+          <div class="auth-brand-label">India's Premier Henna Studio</div>
+          <h1 class="auth-brand-title">Khushi Mehndi <em>Studio</em></h1>
           <p class="auth-brand-desc">
-            Authorized administrators only. Access requires Firebase Authentication, a verified email address, and the server-assigned <code>admin: true</code> custom role claim.
+            Log in or create your account to explore our 104 authentic mehndi products, 22 natural handmade soaps, manage your profile, and track your personal order history securely.
           </p>
           <div class="auth-trust-list">
             <div class="auth-trust-item">
-              <span>🛡️</span>
-              <div><strong>Backend Role Authorization</strong><br>Email alone never grants admin privileges.</div>
-            </div>
-            <div class="auth-trust-item">
-              <span>✉️</span>
-              <div><strong>Email Verification Enforced</strong><br>Unverified accounts cannot enter the dashboard.</div>
-            </div>
-            <div class="auth-trust-item">
               <span>🔒</span>
-              <div><strong>Zero Hardcoded Passwords</strong><br>Credentials are verified solely by Firebase Auth.</div>
+              <div><strong>Private Account &amp; Orders</strong><br>Only you can see your own profile and order history.</div>
+            </div>
+            <div class="auth-trust-item">
+              <span>🌿</span>
+              <div><strong>100% Organic &amp; Handcrafted</strong><br>Fresh mehndi cones, oils, powder &amp; herbal soaps.</div>
+            </div>
+            <div class="auth-trust-item">
+              <span>💬</span>
+              <div><strong>Direct WhatsApp Ordering</strong><br>Saved order IDs &amp; instant WhatsApp summaries.</div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Right Admin Login Form Panel -->
+      <!-- Right Auth Form Panel -->
       <div class="auth-form-panel">
         <div class="auth-mobile-brand">
           <img src="images/logo.png" alt="Khushi Mehndi Studio Logo">
           <div>
             <div class="auth-mobile-brand-name">Khushi Mehndi Studio</div>
-            <div class="auth-mobile-brand-tag">Admin Control Center</div>
+            <div class="auth-mobile-brand-tag">Premium Henna Art</div>
           </div>
         </div>
 
-        <!-- Backend Setup Diagnostic Notice -->
-        <div id="adminSetupNotice" class="auth-alert auth-alert-warning" style="display:none;">
-          <strong>Firebase Setup Required</strong><br>
-          <span id="adminSetupDetail">Connect your Firebase project before signing into the Admin Panel.</span>
-          <div style="margin-top:0.35rem;font-size:0.78rem;">See <code>FIREBASE_SETUP.md</code> and <code>.env.example</code>.</div>
-        </div>
-
         <!-- Feedback Banner -->
-        <div id="adminAuthMessage" class="auth-alert" style="display:none;" role="alert"></div>
+        <div id="authMessage" class="auth-alert" style="display:none;" role="alert"></div>
 
-        <!-- Admin Email Verification Pending Panel -->
-        <div id="adminVerifyPanel" style="display:none;flex-direction:column;gap:0.85rem;margin-bottom:1rem;">
+        <!-- Email Verification Pending Panel (shown only when an account requires verification) -->
+        <div id="verifyPanel" style="display:none;flex-direction:column;gap:0.85rem;margin-bottom:1rem;">
           <div class="auth-alert auth-alert-warning" style="margin-bottom:0;">
             <strong>Email Verification Required</strong><br>
             Please verify your email. A verification link has been sent to your registered email address.
             <div id="verifyEmailAddr" style="margin-top:0.3rem;font-weight:700;"></div>
           </div>
-          <button type="button" class="btn btn-primary auth-submit-btn" id="adminCheckVerifiedBtn" onclick="checkAdminVerificationStatus()">
-            ✅ I've Verified — Check Status &amp; Continue
+          <button type="button" class="btn btn-primary auth-submit-btn" id="checkVerifiedBtn" onclick="checkVerificationStatus()">
+            I've Verified — Continue
           </button>
-          <button type="button" class="auth-guest-btn" id="adminResendVerifyBtn" onclick="resendAdminVerification()">
-            ✉️ Resend Verification Email
+          <button type="button" class="auth-guest-btn" id="resendVerifyBtn" onclick="resendVerification()">
+            Resend Verification Email
           </button>
-          <button type="button" class="auth-text-link" style="align-self:center;" onclick="window.KhushiAuth.logout('admin-login.html')">
+          <button type="button" class="auth-text-link" style="align-self:center;" onclick="window.KhushiAuth.logout('login.html')">
             Sign out and use a different account
           </button>
         </div>
 
-        <!-- Admin Login Form -->
-        <form id="adminLoginForm" class="auth-form" novalidate>
+        <!-- Tabs: Sign In / Create Account -->
+        <div class="auth-tabs" id="authTabs">
+          <button type="button" class="auth-tab-btn active" id="tabLoginBtn" onclick="switchAuthTab('login')">
+            Sign In
+          </button>
+          <button type="button" class="auth-tab-btn" id="tabRegisterBtn" onclick="switchAuthTab('register')">
+            Create Account
+          </button>
+        </div>
+
+        <!-- ── LOGIN FORM ────────────────────────────── -->
+        <form id="loginForm" class="auth-form" novalidate>
           <div class="auth-form-heading">
-            <h2>Admin Sign In</h2>
-            <p>Enter your authorized administrator email and password.</p>
+            <h2>Welcome Back</h2>
+            <p>Enter your email address and password to continue.</p>
           </div>
 
           <div class="auth-field">
-            <label for="adminEmail">Admin Email Address</label>
-            <input type="email" id="adminEmail" name="email" placeholder="Enter admin email" autocomplete="username" required>
+            <label for="loginEmail">Email Address</label>
+            <input type="email" id="loginEmail" name="email" placeholder="you@example.com" autocomplete="email" required>
           </div>
 
           <div class="auth-field">
-            <label for="adminPassword">Password</label>
+            <label for="loginPassword">Password</label>
             <div class="auth-password-wrap">
-              <input type="password" id="adminPassword" name="password" placeholder="Enter your password" autocomplete="current-password" required>
-              <button type="button" class="auth-pw-toggle" onclick="toggleAdminPw(this)" aria-label="Show password">
+              <input type="password" id="loginPassword" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+              <button type="button" class="auth-pw-toggle" onclick="togglePasswordVisibility('loginPassword', this)" aria-label="Show password">
                 Show
               </button>
             </div>
           </div>
 
           <div class="auth-form-row">
-            <button type="button" class="auth-text-link" onclick="handleAdminForgotPassword()">
+            <button type="button" class="auth-text-link" onclick="switchAuthTab('forgot')">
               Forgot Password?
             </button>
           </div>
 
-          <button type="submit" class="btn btn-primary auth-submit-btn" id="adminLoginSubmitBtn">
-            Sign In to Admin Dashboard →
+          <button type="submit" class="btn btn-primary auth-submit-btn" id="loginSubmitBtn">
+            Login →
           </button>
+
+          <div class="auth-guest-divider"><span>OR</span></div>
+
+          <button type="button" class="auth-guest-btn" id="continueGuestBtn" onclick="window.KhushiAuth.continueAsGuest('index.html')">
+            Continue as Guest (Skip Login)
+          </button>
+          <p class="auth-guest-note">
+            Browse all products, add to cart &amp; order on WhatsApp without creating an account.
+          </p>
+
+          <p class="auth-switch-copy">
+            New to Khushi Mehndi Studio?
+            <button type="button" class="auth-text-link" onclick="switchAuthTab('register')">
+              Create New Account
+            </button>
+          </p>
         </form>
 
-        <div class="auth-guest-divider" style="margin-top:1rem;"><span>OR</span></div>
+        <!-- ── REGISTER FORM ─────────────────────────── -->
+        <form id="registerForm" class="auth-form" style="display:none;" novalidate>
+          <div class="auth-form-heading">
+            <h2>Create New Account</h2>
+            <p>Register with your email and password to keep your profile &amp; orders private.</p>
+          </div>
 
-        <div style="display:flex;justify-content:center;gap:1.25rem;flex-wrap:wrap;margin-top:0.85rem;">
-          <a href="login.html" class="auth-text-link">← Customer Login</a>
-          <a href="index.html" class="auth-text-link" onclick="window.KhushiAuth.continueAsGuest('index.html');return false;">Browse Store as Guest</a>
-        </div>
+          <div class="auth-field">
+            <label for="regFullName">Full Name</label>
+            <input type="text" id="regFullName" name="fullName" placeholder="e.g. Shruti Patel" autocomplete="name" required>
+          </div>
+
+          <div class="auth-field">
+            <label for="regEmail">Email Address</label>
+            <input type="email" id="regEmail" name="email" placeholder="you@example.com" autocomplete="email" required>
+          </div>
+
+          <div class="auth-field">
+            <label for="regPhone">Mobile Number</label>
+            <input type="tel" id="regPhone" name="phone" placeholder="+91 98765 43210" autocomplete="tel" required>
+          </div>
+
+          <div class="auth-field">
+            <label for="regPassword">Password</label>
+            <div class="auth-password-wrap">
+              <input type="password" id="regPassword" name="password" placeholder="Minimum 6 characters" autocomplete="new-password" required>
+              <button type="button" class="auth-pw-toggle" onclick="togglePasswordVisibility('regPassword', this)" aria-label="Show password">
+                Show
+              </button>
+            </div>
+          </div>
+
+          <div class="auth-field">
+            <label for="regConfirmPassword">Confirm Password</label>
+            <div class="auth-password-wrap">
+              <input type="password" id="regConfirmPassword" name="confirmPassword" placeholder="Re-enter your password" autocomplete="new-password" required>
+              <button type="button" class="auth-pw-toggle" onclick="togglePasswordVisibility('regConfirmPassword', this)" aria-label="Show password">
+                Show
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary auth-submit-btn" id="registerSubmitBtn">
+            Create Account →
+          </button>
+
+          <p class="auth-switch-copy">
+            Already have an account?
+            <button type="button" class="auth-text-link" onclick="switchAuthTab('login')">
+              Sign In
+            </button>
+          </p>
+        </form>
+
+        <!-- ── FORGOT PASSWORD FORM ──────────────────── -->
+        <form id="forgotForm" class="auth-form" style="display:none;" novalidate>
+          <div class="auth-form-heading">
+            <h2>Reset Your Password</h2>
+            <p>Enter your registered email address and we will send you a secure password reset link.</p>
+          </div>
+
+          <div class="auth-field">
+            <label for="forgotEmail">Email Address</label>
+            <input type="email" id="forgotEmail" name="email" placeholder="you@example.com" autocomplete="email" required>
+          </div>
+
+          <button type="submit" class="btn btn-primary auth-submit-btn" id="forgotSubmitBtn">
+            Send Reset Link
+          </button>
+
+          <p class="auth-switch-copy">
+            Remembered your password?
+            <button type="button" class="auth-text-link" onclick="switchAuthTab('login')">
+              ← Back to Login
+            </button>
+          </p>
+        </form>
 
         <div class="auth-footer-note">
-          © 2026 Khushi Mehndi Studio · Secured by Firebase Auth &amp; Custom Claims
+          © 2026 Khushi Mehndi Studio · Secured with Firebase Authentication
         </div>
       </div>
     </div>
@@ -136,22 +226,34 @@
   <script src="js/auth.js"></script>
 
   <script>
-    function showAdminMsg(text, type = 'error') {
-      const box = document.getElementById('adminAuthMessage');
+    function showAuthMessage(text, type = 'error') {
+      const box = document.getElementById('authMessage');
       if (!box) return;
       const cls = type === 'success' ? 'auth-alert-success' : (type === 'info' ? 'auth-alert-warning' : 'auth-alert-error');
       box.className = 'auth-alert ' + cls;
       box.textContent = text;
       box.style.display = 'block';
+      box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
-    function clearAdminMsg() {
-      const box = document.getElementById('adminAuthMessage');
+    function clearAuthMessage() {
+      const box = document.getElementById('authMessage');
       if (box) box.style.display = 'none';
     }
 
-    function toggleAdminPw(btn) {
-      const input = document.getElementById('adminPassword');
+    function switchAuthTab(tab) {
+      clearAuthMessage();
+      document.getElementById('verifyPanel').style.display = 'none';
+      document.getElementById('loginForm').style.display = tab === 'login' ? 'flex' : 'none';
+      document.getElementById('registerForm').style.display = tab === 'register' ? 'flex' : 'none';
+      document.getElementById('forgotForm').style.display = tab === 'forgot' ? 'flex' : 'none';
+      document.getElementById('authTabs').style.display = tab === 'forgot' ? 'none' : 'grid';
+      document.getElementById('tabLoginBtn').classList.toggle('active', tab === 'login');
+      document.getElementById('tabRegisterBtn').classList.toggle('active', tab === 'register');
+    }
+
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
       if (!input) return;
       const isPw = input.type === 'password';
       input.type = isPw ? 'text' : 'password';
@@ -159,133 +261,164 @@
       btn.setAttribute('aria-label', isPw ? 'Hide password' : 'Show password');
     }
 
+    function setButtonBusy(btn, busy, busyLabel, defaultLabel) {
+      if (!btn) return;
+      btn.disabled = busy;
+      btn.textContent = busy ? busyLabel : defaultLabel;
+    }
+
     function showVerifyState(email) {
-      document.getElementById('adminLoginForm').style.display = 'none';
-      const panel = document.getElementById('adminVerifyPanel');
+      document.getElementById('authTabs').style.display = 'none';
+      document.getElementById('loginForm').style.display = 'none';
+      document.getElementById('registerForm').style.display = 'none';
+      document.getElementById('forgotForm').style.display = 'none';
+      const panel = document.getElementById('verifyPanel');
       panel.style.display = 'flex';
       document.getElementById('verifyEmailAddr').textContent = email || '';
     }
 
-    window.KhushiAuth.ready().then(({ configured, user, hasAdminClaim, isAdmin, emailVerified }) => {
-      if (!configured) {
-        document.getElementById('adminSetupNotice').style.display = 'block';
-        const diag = window.FirebaseDB?.getDiagnostics?.();
-        if (diag && diag.detail) {
-          document.getElementById('adminSetupDetail').textContent = diag.detail;
-        }
-        return;
-      }
-
-      if (user && isAdmin && emailVerified) {
+    // Redirect already-signed-in users cleanly (verified privileged accounts -> dashboard, customers -> site)
+    window.KhushiAuth.ready().then(({ user, hasAdminClaim, isAdmin, emailVerified }) => {
+      if (!user) return;
+      if (isAdmin && emailVerified) {
         location.replace('admin.html');
         return;
       }
-
-      if (user && hasAdminClaim && !emailVerified) {
+      if (hasAdminClaim && !emailVerified) {
         showVerifyState(user.email);
         return;
       }
-
-      if (user && !hasAdminClaim) {
-        showAdminMsg('The currently signed-in account does not have authorized admin privileges. Sign in with an authorized admin account.');
-      }
+      location.replace('index.html');
     });
 
-    document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+    // Unified Login for ALL users (customers & authorized dashboard accounts)
+    let isLoggingIn = false;
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      clearAdminMsg();
-      const email = document.getElementById('adminEmail').value.trim();
-      const password = document.getElementById('adminPassword').value;
-      const btn = document.getElementById('adminLoginSubmitBtn');
+      if (isLoggingIn) return;
+      clearAuthMessage();
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const btn = document.getElementById('loginSubmitBtn');
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
       if (!email || !password) {
-        showAdminMsg('Please enter both your Admin Email and Password.');
+        showAuthMessage('Please enter both your Email Address and Password.');
+        return;
+      }
+      if (!emailRegex.test(email)) {
+        showAuthMessage('Please enter a valid email address.');
         return;
       }
 
-      btn.disabled = true;
-      btn.textContent = 'Verifying credentials...';
+      isLoggingIn = true;
+      setButtonBusy(btn, true, 'Signing in...', 'Login →');
       try {
-        const result = await window.KhushiAuth.adminLogin(email, password);
-        if (result.status === 'unverified') {
-          showVerifyState(result.user.email);
-          if (result.emailSent) {
-            showAdminMsg('Please verify your email. A verification link has been sent to your registered email address.', 'info');
-          } else {
-            showAdminMsg('Your email is not verified yet. ' + (result.emailError || 'Click "Resend Verification Email" below.'), 'info');
+        const loggedUser = await window.KhushiAuth.login(email, password);
+        if (window.KhushiAuth.isAdmin()) {
+          showAuthMessage('Login successful! Redirecting to dashboard...', 'success');
+          setTimeout(() => location.replace('admin.html'), 350);
+          return;
+        }
+        if (window.KhushiAuth.hasAdminClaim && window.KhushiAuth.hasAdminClaim() && !loggedUser.emailVerified) {
+          showVerifyState(loggedUser.email);
+          try {
+            await window.KhushiAuth.sendVerificationEmail(loggedUser, 'admin-login.html');
+            showAuthMessage('Please verify your email. A verification link has been sent to your registered email address.', 'info');
+          } catch (vErr) {
+            showAuthMessage('Your email is not verified yet. ' + (vErr.message || 'Click "Resend Verification Email" below.'), 'info');
           }
           return;
         }
-        if (result.status === 'authorized') {
-          showAdminMsg('Admin verified! Opening Admin Dashboard...', 'success');
-          setTimeout(() => location.replace('admin.html'), 350);
-        }
+        showAuthMessage('Login successful! Redirecting to Khushi Mehndi Studio...', 'success');
+        setTimeout(() => location.replace('index.html'), 350);
       } catch (err) {
-        showAdminMsg(err.message);
+        showAuthMessage(err.message);
       } finally {
-        btn.disabled = false;
-        btn.textContent = 'Sign In to Admin Dashboard →';
+        isLoggingIn = false;
+        setButtonBusy(btn, false, 'Signing in...', 'Login →');
       }
     });
 
-    async function resendAdminVerification() {
-      const btn = document.getElementById('adminResendVerifyBtn');
-      btn.disabled = true;
-      btn.textContent = 'Sending verification email...';
+    // Self-registration for all new users
+    let isRegistering = false;
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (isRegistering) return;
+      clearAuthMessage();
+      const fullName = document.getElementById('regFullName').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const phone = document.getElementById('regPhone').value.trim();
+      const password = document.getElementById('regPassword').value;
+      const confirmPassword = document.getElementById('regConfirmPassword').value;
+      const btn = document.getElementById('registerSubmitBtn');
+
+      isRegistering = true;
+      setButtonBusy(btn, true, 'Creating Account...', 'Create Account →');
+      try {
+        const created = await window.KhushiAuth.register({ fullName, email, phone, password, confirmPassword });
+        document.getElementById('registerForm').reset();
+        switchAuthTab('login');
+        document.getElementById('loginEmail').value = created.email;
+        document.getElementById('loginPassword').focus();
+        showAuthMessage('Your account has been created successfully. Please verify your email address and log in.', 'success');
+      } catch (err) {
+        showAuthMessage(err.message || 'Could not create account. Please try again.');
+      } finally {
+        isRegistering = false;
+        setButtonBusy(btn, false, 'Creating Account...', 'Create Account →');
+      }
+    });
+
+    // Forgot Password
+    document.getElementById('forgotForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearAuthMessage();
+      const email = document.getElementById('forgotEmail').value.trim();
+      const btn = document.getElementById('forgotSubmitBtn');
+      setButtonBusy(btn, true, 'Sending reset link...', 'Send Reset Link');
+      try {
+        await window.KhushiAuth.sendPasswordReset(email);
+        showAuthMessage('Password reset link sent! Please check your inbox and spam folder.', 'success');
+      } catch (err) {
+        showAuthMessage(err.message);
+      } finally {
+        setButtonBusy(btn, false, 'Sending reset link...', 'Send Reset Link');
+      }
+    });
+
+    async function resendVerification() {
+      const btn = document.getElementById('resendVerifyBtn');
+      setButtonBusy(btn, true, 'Sending verification email...', 'Resend Verification Email');
       try {
         await window.KhushiAuth.sendVerificationEmail(null, 'admin-login.html');
-        showAdminMsg('Verification email resent! Check your inbox and spam folder.', 'success');
+        showAuthMessage('Verification email resent! Check your inbox and spam folder.', 'success');
       } catch (err) {
-        showAdminMsg(err.message);
+        showAuthMessage(err.message);
       } finally {
-        btn.disabled = false;
-        btn.textContent = '✉️ Resend Verification Email';
+        setButtonBusy(btn, false, 'Sending verification email...', 'Resend Verification Email');
       }
     }
 
-    async function checkAdminVerificationStatus() {
-      const btn = document.getElementById('adminCheckVerifiedBtn');
-      btn.disabled = true;
-      btn.textContent = 'Checking verification status...';
+    async function checkVerificationStatus() {
+      const btn = document.getElementById('checkVerifiedBtn');
+      setButtonBusy(btn, true, 'Checking status...', "I've Verified — Continue");
       try {
         const user = await window.KhushiAuth.reloadUser();
         if (!user) {
-          showAdminMsg('Session expired. Please sign in again.');
-          document.getElementById('adminVerifyPanel').style.display = 'none';
-          document.getElementById('adminLoginForm').style.display = 'flex';
+          switchAuthTab('login');
+          showAuthMessage('Session expired. Please sign in again.');
           return;
         }
         if (!user.emailVerified) {
-          showAdminMsg('Email is still not verified. Please click the verification link sent to your email inbox first.', 'info');
+          showAuthMessage('Email is still not verified. Please click the link sent to your email inbox first.', 'info');
           return;
         }
-        if (!window.KhushiAuth.hasAdminClaim()) {
-          await window.KhushiAuth.logout('admin-login.html');
-          return;
-        }
-        showAdminMsg('Email & admin role verified! Opening Admin Dashboard...', 'success');
-        setTimeout(() => location.replace('admin.html'), 350);
+        location.replace(window.KhushiAuth.isAdmin() ? 'admin.html' : 'index.html');
       } catch (err) {
-        showAdminMsg(err.message);
+        showAuthMessage(err.message);
       } finally {
-        btn.disabled = false;
-        btn.textContent = "✅ I've Verified — Check Status & Continue";
-      }
-    }
-
-    async function handleAdminForgotPassword() {
-      clearAdminMsg();
-      const email = document.getElementById('adminEmail').value.trim();
-      if (!email) {
-        showAdminMsg('Enter your Admin Email Address first, then click Forgot Password.');
-        document.getElementById('adminEmail').focus();
-        return;
-      }
-      try {
-        await window.KhushiAuth.sendPasswordReset(email);
-        showAdminMsg('Password reset link sent to your email address. Please check your inbox.', 'success');
-      } catch (err) {
-        showAdminMsg(err.message);
+        setButtonBusy(btn, false, 'Checking status...', "I've Verified — Continue");
       }
     }
   </script>
